@@ -31,7 +31,11 @@ function App() {
     weight_kg: '',
     value_eur: '',
     origin_country: '',
-    hs_code: ''
+    hs_code: '',
+    length_cm: '',
+    width_cm: '',
+    height_cm: '',
+    quantity: 1
   });
 
   const [shipmentData, setShipmentData] = useState({
