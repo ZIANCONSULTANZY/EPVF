@@ -302,6 +302,10 @@ function App() {
                         <span>{formatCurrency(costComparison.direct_route.import_duty)}</span>
                       </div>
                       <div className="flex justify-between">
+                        <span>VAT (20%):</span>
+                        <span>{formatCurrency(costComparison.direct_route.vat || 0)}</span>
+                      </div>
+                      <div className="flex justify-between">
                         <span>Octroi de Mer:</span>
                         <span>{formatCurrency(costComparison.direct_route.octroi_de_mer)}</span>
                       </div>
@@ -314,7 +318,7 @@ function App() {
                         <span>{formatCurrency(costComparison.direct_route.processing_fee)}</span>
                       </div>
                       <div className="flex justify-between text-green-600">
-                        <span>Article 349 Savings:</span>
+                        <span>RUF/Article 349 Savings:</span>
                         <span>-{formatCurrency(costComparison.direct_route.article_349_savings)}</span>
                       </div>
                       <hr />
@@ -334,6 +338,10 @@ function App() {
                         <span>{formatCurrency(costComparison.transit_route.import_duty)}</span>
                       </div>
                       <div className="flex justify-between">
+                        <span>VAT (20%):</span>
+                        <span>{formatCurrency(costComparison.transit_route.vat || 0)}</span>
+                      </div>
+                      <div className="flex justify-between">
                         <span>Octroi de Mer:</span>
                         <span>{formatCurrency(costComparison.transit_route.octroi_de_mer)}</span>
                       </div>
@@ -346,7 +354,7 @@ function App() {
                         <span>{formatCurrency(costComparison.transit_route.processing_fee)}</span>
                       </div>
                       <div className="flex justify-between text-green-600">
-                        <span>Article 349 Savings:</span>
+                        <span>RUF/Regional Savings:</span>
                         <span>-{formatCurrency(costComparison.transit_route.article_349_savings)}</span>
                       </div>
                       <hr />
