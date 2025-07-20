@@ -409,8 +409,9 @@ class BackendTester:
             return False
     
     def run_all_tests(self):
-        """Run all backend tests"""
-        print("🚀 Starting French Guiana Import Optimization Platform Backend Tests")
+        """Run all backend tests with focus on origin-based calculations"""
+        print("🚀 Starting ENHANCED French Guiana Import Optimization Platform Backend Tests")
+        print("🎯 FOCUS: Origin-Based Tax Calculations and RUF Benefits")
         print(f"Testing against: {self.base_url}")
         print("=" * 80)
         
@@ -419,11 +420,12 @@ class BackendTester:
             print("\n❌ API is not accessible. Stopping tests.")
             return False
         
-        # Run all test suites
+        # Run all test suites with priority on origin-based testing
         test_suites = [
-            self.test_tax_calculation_engine,
-            self.test_shipment_management, 
-            self.test_tax_configuration_api,
+            self.test_origin_based_tax_calculation,  # TOP PRIORITY
+            self.test_eu_country_recognition,
+            self.test_enhanced_tax_configuration,
+            self.test_shipment_management_with_origin_calculations,
             self.test_error_handling
         ]
         
@@ -439,7 +441,7 @@ class BackendTester:
         
         # Print summary
         print("\n" + "=" * 80)
-        print("📊 TEST SUMMARY")
+        print("📊 ENHANCED TEST SUMMARY - Origin-Based Tax Calculations")
         print("=" * 80)
         
         for result in self.test_results:
@@ -452,6 +454,9 @@ class BackendTester:
         
         if all_passed:
             print(f"\n🎉 All tests passed! ({len(self.test_results)} total)")
+            print("✅ Origin-based tax calculations working correctly")
+            print("✅ EU vs Non-EU product treatment verified")
+            print("✅ RUF regional cooperation benefits confirmed")
         else:
             print(f"\n⚠️  Some tests failed. ({len(self.failed_tests)} failed, {len(self.test_results) - len(self.failed_tests)} passed)")
         
