@@ -219,23 +219,35 @@ def calculate_octroi_de_mer(product: Product, route_type: RouteType) -> tuple[fl
     return octroi_amount, ruf_savings
 
 def calculate_route_costs(products: List[Product], route_type: RouteType) -> RouteCalculation:
-    """Calculate total costs for a specific route"""
+    """Calculate total costs for a specific route with origin-based calculations"""
     total_value = sum(p.value_eur for p in products)
-    total_import_duty = sum(calculate_import_duty(p) for p in products)
-    total_octroi = sum(calculate_octroi_de_mer(p, is_article_349_eligible=True) for p in products)
     
-    # Landing and processing fees
+    # Calculate all tax components
+    total_import_duty = sum(calculate_import_duty(p) for p in products)
+    total_vat = sum(calculate_vat(p) for p in products)
+    
+    # Calculate Octroi de Mer with RUF/regional benefits
+    total_octroi = 0.0
+    total_ruf_savings = 0.0
+    
+    for product in products:
+        octroi_amount, ruf_savings = calculate_octroi_de_mer(product, route_type)
+        total_octroi += octroi_amount
+        total_ruf_savings += ruf_savings
+    
+    # Landing and processing fees with origin-based discounts
+    eu_products_value = sum(p.value_eur for p in products if is_eu_origin(p.origin_country))
+    eu_discount_factor = 1 - (TAX_CONFIG["processing_fees"]["eu_processing_discount"] if eu_products_value > 0 else 0)
+    
     if route_type == RouteType.DIRECT_CAYENNE:
         landing_fee = TAX_CONFIG["landing_fees"]["cayenne"]
-        processing_fee = TAX_CONFIG["processing_fees"]["cayenne"]
-        article_349_savings = total_value * TAX_CONFIG["octroi_de_mer"]["article_349_reduction"]
+        processing_fee = TAX_CONFIG["processing_fees"]["cayenne"] * eu_discount_factor
     else:  # Transit through Suriname
         landing_fee = TAX_CONFIG["landing_fees"]["paramaribo"]
-        processing_fee = TAX_CONFIG["processing_fees"]["paramaribo"] + TAX_CONFIG["processing_fees"]["transit_fee"]
-        # Additional Article 349 benefits for transit trade with neighboring countries
-        article_349_savings = total_value * (TAX_CONFIG["octroi_de_mer"]["article_349_reduction"] * 1.5)
+        processing_fee = (TAX_CONFIG["processing_fees"]["paramaribo"] + TAX_CONFIG["processing_fees"]["transit_fee"]) * eu_discount_factor
     
-    total_cost = total_import_duty + total_octroi + landing_fee + processing_fee - article_349_savings
+    # Calculate total costs
+    total_cost = total_import_duty + total_vat + total_octroi + landing_fee + processing_fee
     
     return RouteCalculation(
         route_type=route_type,
@@ -244,7 +256,8 @@ def calculate_route_costs(products: List[Product], route_type: RouteType) -> Rou
         octroi_de_mer=total_octroi,
         landing_fee=landing_fee,
         processing_fee=processing_fee,
-        article_349_savings=article_349_savings
+        article_349_savings=total_ruf_savings,  # RUF/Article 349 combined savings
+        vat=total_vat  # Adding VAT to the response
     )
 
 # API Routes
