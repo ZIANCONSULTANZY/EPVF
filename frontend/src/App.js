@@ -57,15 +57,19 @@ function App() {
   };
 
   const addProduct = () => {
-    if (!newProduct.name || !newProduct.value_eur) {
-      alert('Please fill in product name and value');
+    if (!newProduct.name || !newProduct.value_eur || !newProduct.length_cm || !newProduct.width_cm || !newProduct.height_cm) {
+      alert('Please fill in product name, value, and all dimensions');
       return;
     }
 
     const product = {
       ...newProduct,
       weight_kg: parseFloat(newProduct.weight_kg) || 0,
-      value_eur: parseFloat(newProduct.value_eur)
+      value_eur: parseFloat(newProduct.value_eur),
+      length_cm: parseFloat(newProduct.length_cm),
+      width_cm: parseFloat(newProduct.width_cm),
+      height_cm: parseFloat(newProduct.height_cm),
+      quantity: parseInt(newProduct.quantity) || 1
     };
 
     setProducts([...products, product]);
@@ -75,7 +79,11 @@ function App() {
       weight_kg: '',
       value_eur: '',
       origin_country: '',
-      hs_code: ''
+      hs_code: '',
+      length_cm: '',
+      width_cm: '',
+      height_cm: '',
+      quantity: 1
     });
   };
 
