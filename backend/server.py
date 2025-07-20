@@ -223,7 +223,98 @@ class CostComparison(BaseModel):
     savings_percentage: float
     recommendation: str
 
-# Tax calculation functions with origin-based logic
+# Cargo and freight calculation functions
+def get_freight_region(origin_country: str) -> str:
+    """Determine freight region based on origin country"""
+    if is_eu_origin(origin_country):
+        return "europe"
+    elif origin_country.lower() in ["south korea", "china", "japan", "singapore", "thailand", "vietnam", "malaysia"]:
+        return "asia"
+    else:
+        return "americas"
+
+def calculate_cargo_summary(products: List[Product]) -> CargoSummary:
+    """Calculate comprehensive cargo summary with container optimization"""
+    total_units = sum(p.quantity for p in products)
+    total_weight_kg = sum(p.total_weight_kg for p in products)
+    total_volume_cbm = sum(p.total_volume_cbm for p in products)
+    total_volumetric_weight_kg = sum(p.volumetric_weight_kg for p in products)
+    total_chargeable_weight_kg = sum(p.chargeable_weight_kg for p in products)
+    total_value_eur = sum(p.total_value_eur for p in products)
+    
+    # Container recommendation logic
+    container_specs = TAX_CONFIG["container_specs"]
+    container_recommendation = "LCL (Less than Container Load)"
+    container_utilization = 0.0
+    
+    if total_volume_cbm <= container_specs["20ft"]["volume_cbm"] and total_weight_kg <= container_specs["20ft"]["max_weight_kg"]:
+        if total_volume_cbm > 15:  # Economic threshold for FCL
+            container_recommendation = "20ft Container"
+            container_utilization = (total_volume_cbm / container_specs["20ft"]["volume_cbm"]) * 100
+    elif total_volume_cbm <= container_specs["40ft"]["volume_cbm"] and total_weight_kg <= container_specs["40ft"]["max_weight_kg"]:
+        container_recommendation = "40ft Container"
+        container_utilization = (total_volume_cbm / container_specs["40ft"]["volume_cbm"]) * 100
+    elif total_volume_cbm <= container_specs["40ft_hc"]["volume_cbm"] and total_weight_kg <= container_specs["40ft_hc"]["max_weight_kg"]:
+        container_recommendation = "40ft High Cube Container"
+        container_utilization = (total_volume_cbm / container_specs["40ft_hc"]["volume_cbm"]) * 100
+    else:
+        container_recommendation = "Multiple Containers Required"
+        container_utilization = 100.0
+    
+    # Estimate freight costs for different routes
+    freight_estimates = {}
+    for route in RouteType:
+        freight_estimates[route] = estimate_freight_cost(products, route)
+    
+    return CargoSummary(
+        total_units=total_units,
+        total_weight_kg=total_weight_kg,
+        total_volume_cbm=total_volume_cbm,
+        total_volumetric_weight_kg=total_volumetric_weight_kg,
+        total_chargeable_weight_kg=total_chargeable_weight_kg,
+        total_value_eur=total_value_eur,
+        container_recommendation=container_recommendation,
+        container_utilization_percentage=container_utilization,
+        estimated_freight_cost_eur=freight_estimates
+    )
+
+def estimate_freight_cost(products: List[Product], route_type: RouteType) -> float:
+    """Estimate freight costs based on cargo dimensions and route"""
+    if not products:
+        return 0.0
+    
+    total_volume_cbm = sum(p.total_volume_cbm for p in products)
+    total_weight_tons = sum(p.total_weight_kg for p in products) / 1000
+    
+    # Determine origin region (use first product's origin as representative)
+    origin_region = get_freight_region(products[0].origin_country)
+    
+    # Select freight rates based on route
+    if route_type == RouteType.DIRECT_CAYENNE:
+        rate_key = f"{origin_region}_to_cayenne"
+        rates = TAX_CONFIG["freight_rates"][rate_key]
+        
+        # Calculate based on volume or weight (whichever is higher)
+        volume_cost = total_volume_cbm * rates["rate_per_cbm"]
+        weight_cost = total_weight_tons * rates["rate_per_ton"]
+        return max(volume_cost, weight_cost)
+    
+    else:  # Transit through Suriname
+        # Ocean leg: Origin to Paramaribo
+        ocean_rate_key = f"{origin_region}_to_paramaribo"
+        ocean_rates = TAX_CONFIG["freight_rates"][ocean_rate_key]
+        
+        ocean_volume_cost = total_volume_cbm * ocean_rates["rate_per_cbm"]
+        ocean_weight_cost = total_weight_tons * ocean_rates["rate_per_ton"]
+        ocean_cost = max(ocean_volume_cost, ocean_weight_cost)
+        
+        # Land leg: Paramaribo to French Guiana
+        land_rates = TAX_CONFIG["freight_rates"]["paramaribo_to_fg"]
+        land_volume_cost = total_volume_cbm * land_rates["rate_per_cbm"]
+        land_weight_cost = total_weight_tons * land_rates["rate_per_ton"]
+        land_cost = max(land_volume_cost, land_weight_cost) + land_rates["base_cost"]
+        
+        return ocean_cost + land_cost
 def is_eu_origin(origin_country: str) -> bool:
     """Check if product originates from EU member state"""
     return origin_country.lower().strip() in TAX_CONFIG["eu_countries"]
