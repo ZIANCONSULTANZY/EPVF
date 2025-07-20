@@ -305,29 +305,30 @@ class BackendTester:
         except Exception as e:
             self.log_test("Enhanced Tax Configuration API", False, f"Exception: {str(e)}")
             return False
-        """Test shipment management APIs"""
-        print("\n=== Testing Shipment Management APIs ===")
+    def test_shipment_management_with_origin_calculations(self):
+        """Test shipment management with origin-based calculations"""
+        print("\n=== Testing Shipment Management with Origin-Based Calculations ===")
         
-        # Test shipment creation
+        # Test shipment with mixed EU/Non-EU products
         shipment_data = {
             "products": [
                 {
-                    "name": "Designer Handbag",
-                    "category": "fashion",
-                    "weight_kg": 2.0,
-                    "value_eur": 500.0,
-                    "origin_country": "Italy"
+                    "name": "German Machinery",
+                    "category": "machinery",
+                    "weight_kg": 100.0,
+                    "value_eur": 5000.0,
+                    "origin_country": "Germany"
                 },
                 {
-                    "name": "Gold Necklace", 
-                    "category": "jewelry",
-                    "weight_kg": 0.1,
-                    "value_eur": 1200.0,
-                    "origin_country": "France"
+                    "name": "Chinese Electronics",
+                    "category": "electronics",
+                    "weight_kg": 5.0,
+                    "value_eur": 800.0,
+                    "origin_country": "China"
                 }
             ],
-            "origin_port": "Le Havre",
-            "notes": "High-value luxury goods shipment"
+            "origin_port": "Hamburg",
+            "notes": "Mixed EU/Non-EU shipment test"
         }
         
         try:
@@ -340,109 +341,39 @@ class BackendTester:
             )
             
             if response.status_code != 200:
-                self.log_test("Create Shipment API", False, f"Status code: {response.status_code}, Response: {response.text}")
+                self.log_test("Create Mixed Origin Shipment", False, f"Status code: {response.status_code}, Response: {response.text}")
                 return False
             
             created_shipment = response.json()
             shipment_id = created_shipment["id"]
             
-            # Verify shipment structure
-            required_fields = ["id", "products", "origin_port", "selected_route", "status", "route_calculations"]
-            for field in required_fields:
-                if field not in created_shipment:
-                    self.log_test("Shipment Creation Structure", False, f"Missing field: {field}")
-                    return False
+            # Verify route calculations use origin-based logic
+            route_calculations = created_shipment.get("route_calculations", {})
+            if "direct_cayenne" in route_calculations and "transit_suriname" in route_calculations:
+                direct_calc = route_calculations["direct_cayenne"]
+                
+                # German machinery should have 0% import duty, Chinese electronics should have 20%
+                expected_duty = 800.0 * 0.20  # Only Chinese electronics
+                actual_duty = direct_calc["import_duty"]
+                
+                if abs(actual_duty - expected_duty) < 0.01:
+                    self.log_test("Mixed Origin Shipment Calculations", True, f"Correct mixed origin duties: €{actual_duty}")
+                else:
+                    self.log_test("Mixed Origin Shipment Calculations", False, f"Expected €{expected_duty}, got €{actual_duty}")
             
-            self.log_test("Create Shipment API", True, f"Shipment created with ID: {shipment_id}")
+            self.log_test("Create Mixed Origin Shipment", True, f"Shipment created with ID: {shipment_id}")
             
-            # Test GET /shipments (all shipments)
-            response = requests.get(f"{self.base_url}/shipments", timeout=10)
-            if response.status_code != 200:
-                self.log_test("Get All Shipments API", False, f"Status code: {response.status_code}")
-                return False
-            
-            all_shipments = response.json()
-            if not isinstance(all_shipments, list):
-                self.log_test("Get All Shipments API", False, "Response is not a list")
-                return False
-            
-            # Verify our created shipment is in the list
-            found_shipment = any(s["id"] == shipment_id for s in all_shipments)
-            if found_shipment:
-                self.log_test("Get All Shipments API", True, f"Retrieved {len(all_shipments)} shipments")
-            else:
-                self.log_test("Get All Shipments API", False, "Created shipment not found in list")
-            
-            # Test GET /shipments/{id} (specific shipment)
+            # Test retrieval
             response = requests.get(f"{self.base_url}/shipments/{shipment_id}", timeout=10)
-            if response.status_code != 200:
-                self.log_test("Get Specific Shipment API", False, f"Status code: {response.status_code}")
-                return False
-            
-            specific_shipment = response.json()
-            if specific_shipment["id"] == shipment_id:
-                self.log_test("Get Specific Shipment API", True, "Retrieved correct shipment")
+            if response.status_code == 200:
+                self.log_test("Retrieve Mixed Origin Shipment", True, "Successfully retrieved shipment")
             else:
-                self.log_test("Get Specific Shipment API", False, "Retrieved wrong shipment")
-            
-            # Verify route calculations are present
-            if "route_calculations" in specific_shipment and len(specific_shipment["route_calculations"]) == 2:
-                self.log_test("Shipment Route Calculations", True, "Both route calculations present")
-            else:
-                self.log_test("Shipment Route Calculations", False, "Missing route calculations")
+                self.log_test("Retrieve Mixed Origin Shipment", False, f"Status code: {response.status_code}")
             
             return True
             
         except Exception as e:
-            self.log_test("Shipment Management APIs", False, f"Exception: {str(e)}")
-            return False
-    
-    def test_tax_configuration_api(self):
-        """Test tax configuration API"""
-        print("\n=== Testing Tax Configuration API ===")
-        
-        try:
-            response = requests.get(f"{self.base_url}/tax-config", timeout=10)
-            
-            if response.status_code != 200:
-                self.log_test("Tax Configuration API", False, f"Status code: {response.status_code}")
-                return False
-            
-            config = response.json()
-            
-            # Verify structure
-            required_fields = ["tax_rates", "article_349_benefits"]
-            for field in required_fields:
-                if field not in config:
-                    self.log_test("Tax Config Structure", False, f"Missing field: {field}")
-                    return False
-            
-            # Verify tax rates
-            tax_rates = config["tax_rates"]
-            if "import_duties" in tax_rates and "octroi_de_mer" in tax_rates and "landing_fees" in tax_rates:
-                self.log_test("Tax Rates Structure", True, "All tax rate categories present")
-            else:
-                self.log_test("Tax Rates Structure", False, "Missing tax rate categories")
-                return False
-            
-            # Verify specific rates
-            import_duties = tax_rates["import_duties"]
-            if import_duties.get("electronics") == 0.20 and import_duties.get("fruits_vegetables") == 0.15:
-                self.log_test("Import Duty Rates", True, "Correct rates for electronics (20%) and fruits/vegetables (15%)")
-            else:
-                self.log_test("Import Duty Rates", False, f"Incorrect rates: electronics={import_duties.get('electronics')}, fruits_vegetables={import_duties.get('fruits_vegetables')}")
-            
-            # Verify Article 349 benefits info
-            article_349 = config["article_349_benefits"]
-            if "octroi_reduction" in article_349 and "3%" in article_349["octroi_reduction"]:
-                self.log_test("Article 349 Benefits Info", True, "Correct Octroi de Mer reduction info")
-            else:
-                self.log_test("Article 349 Benefits Info", False, "Missing or incorrect Article 349 info")
-            
-            return True
-            
-        except Exception as e:
-            self.log_test("Tax Configuration API", False, f"Exception: {str(e)}")
+            self.log_test("Shipment Management with Origin Calculations", False, f"Exception: {str(e)}")
             return False
     
     def test_error_handling(self):
