@@ -848,7 +848,7 @@ class BackendTester:
         
         # Print summary
         print("\n" + "=" * 80)
-        print("📊 ENHANCED TEST SUMMARY - Origin-Based Tax Calculations")
+        print("📊 ENHANCED TEST SUMMARY - Dimensional Cargo & Freight Calculations")
         print("=" * 80)
         
         for result in self.test_results:
@@ -861,9 +861,10 @@ class BackendTester:
         
         if all_passed:
             print(f"\n🎉 All tests passed! ({len(self.test_results)} total)")
-            print("✅ Origin-based tax calculations working correctly")
-            print("✅ EU vs Non-EU product treatment verified")
-            print("✅ RUF regional cooperation benefits confirmed")
+            print("✅ Dimensional cargo calculations working correctly")
+            print("✅ Freight cost calculations verified")
+            print("✅ Container optimization logic confirmed")
+            print("✅ Mixed density cargo handling validated")
         else:
             print(f"\n⚠️  Some tests failed. ({len(self.failed_tests)} failed, {len(self.test_results) - len(self.failed_tests)} passed)")
         
