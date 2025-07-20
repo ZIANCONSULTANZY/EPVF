@@ -159,6 +159,17 @@ class Product(BaseModel):
         """Total value for all units"""
         return self.value_eur * self.quantity
 
+class CargoSummary(BaseModel):
+    total_units: int
+    total_weight_kg: float
+    total_volume_cbm: float
+    total_volumetric_weight_kg: float
+    total_chargeable_weight_kg: float
+    total_value_eur: float
+    container_recommendation: str
+    container_utilization_percentage: float
+    estimated_freight_cost_eur: Dict[RouteType, float]
+
 class RouteCalculation(BaseModel):
     route_type: RouteType
     total_cost: float
@@ -167,6 +178,8 @@ class RouteCalculation(BaseModel):
     octroi_de_mer: float
     landing_fee: float
     processing_fee: float
+    freight_cost: float = 0.0  # Adding freight costs
+    land_transport_cost: float = 0.0  # Paramaribo → Saint-Laurent-du-Maroni → FG
     savings_vs_direct: Optional[float] = None
     article_349_savings: float = 0.0  # Combined RUF/Article 349 savings
 
