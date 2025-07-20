@@ -119,14 +119,14 @@ TAX_CONFIG = {
         "40ft": {"volume_cbm": 67.7, "max_weight_kg": 26500},
         "40ft_hc": {"volume_cbm": 76.4, "max_weight_kg": 26500}
     },
-    "eu_countries": {
+    "eu_countries": [
         # Major EU countries for origin checking
         "france", "germany", "italy", "spain", "netherlands", "belgium", 
         "portugal", "austria", "denmark", "sweden", "finland", "ireland",
         "greece", "poland", "czech republic", "hungary", "slovakia",
         "slovenia", "estonia", "latvia", "lithuania", "luxembourg",
         "malta", "cyprus", "croatia", "romania", "bulgaria"
-    }
+    ]
 }
 
 # Models
