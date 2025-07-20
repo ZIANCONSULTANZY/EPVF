@@ -176,7 +176,7 @@ frontend:
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Built product entry form and cost comparison display with Route optimization results"
+        comment: "UPDATED: Added VAT display and RUF/Regional savings visualization in cost comparison"
   
   - task: "Shipment History Dashboard"
     implemented: true
@@ -188,7 +188,7 @@ frontend:
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implemented shipment listing with savings visualization and route recommendations"
+        comment: "Working with updated calculation engine"
 
 metadata:
   created_by: "main_agent"
