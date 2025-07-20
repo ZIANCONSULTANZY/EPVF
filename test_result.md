@@ -207,6 +207,4 @@ test_plan:
 
 agent_communication:
   - agent: "main"
-    message: "Initial implementation completed. Built French Guiana import optimization platform with DOM Article 349 TFEU tax benefits, Suriname transit optimization, landing fee savings (50% in Paramaribo vs Cayenne), and comprehensive shipment management. Ready for backend testing of all core APIs."
-  - agent: "testing"
-    message: "🎉 BACKEND TESTING COMPLETED SUCCESSFULLY - All 4 high-priority backend tasks are fully functional! Comprehensive testing of 17 test cases passed: Tax calculation engine correctly applies import duties by category (electronics 20%, fruits/vegetables 15%, jewelry 0%), Article 349 TFEU benefits working (3% Octroi reduction), route comparison API shows transit savings of 25.2% (315 EUR), shipment management APIs handle CRUD operations perfectly, tax config API returns accurate rates. MongoDB integration working. Error handling proper. All APIs respond correctly via external URL. Backend is production-ready."
+    message: "CRITICAL FIX IMPLEMENTED: Added proper origin-based tax calculations (EU vs non-EU products) and full RUF regional cooperation benefits. EU products now get import duty exemptions, reduced Octroi de Mer (5% vs 15%), VAT exemptions under €22, and processing fee discounts. Regional cooperation with Suriname provides additional 1-2% Octroi reductions. Ready for comprehensive testing of enhanced calculation engine."
