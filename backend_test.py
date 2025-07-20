@@ -728,14 +728,22 @@ class BackendTester:
                     "category": "machinery",
                     "weight_kg": 100.0,
                     "value_eur": 5000.0,
-                    "origin_country": "Germany"
+                    "origin_country": "Germany",
+                    "length_cm": 150.0,
+                    "width_cm": 100.0,
+                    "height_cm": 80.0,
+                    "quantity": 1
                 },
                 {
                     "name": "Chinese Electronics",
                     "category": "electronics",
                     "weight_kg": 5.0,
                     "value_eur": 800.0,
-                    "origin_country": "China"
+                    "origin_country": "China",
+                    "length_cm": 30.0,
+                    "width_cm": 20.0,
+                    "height_cm": 15.0,
+                    "quantity": 1
                 }
             ],
             "origin_port": "Hamburg",
