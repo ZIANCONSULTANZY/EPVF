@@ -47,23 +47,51 @@ class ShipmentStatus(str, Enum):
     CUSTOMS = "customs"
     DELIVERED = "delivered"
 
-# Tax rates and fees configuration
+# Tax rates and fees configuration with origin-based calculations
 TAX_CONFIG = {
     "import_duties": {
-        "electronics": 0.20,
-        "fashion": 0.20,
-        "jewelry": 0.00,
-        "food_supplements": 0.09,
-        "books": 0.00,
-        "fruits_vegetables": 0.15,
-        "vehicles": 0.10,
-        "machinery": 0.08,
-        "other": 0.12
+        # EU Origin products - preferential treatment
+        "eu_origin": {
+            "electronics": 0.00,  # EU products exempt from import duties
+            "fashion": 0.00,
+            "jewelry": 0.00,
+            "food_supplements": 0.00,
+            "books": 0.00,
+            "fruits_vegetables": 0.00,
+            "vehicles": 0.00,
+            "machinery": 0.00,
+            "other": 0.00
+        },
+        # Non-EU Origin products - standard rates
+        "non_eu_origin": {
+            "electronics": 0.20,
+            "fashion": 0.20,
+            "jewelry": 0.00,
+            "food_supplements": 0.09,
+            "books": 0.00,
+            "fruits_vegetables": 0.15,
+            "vehicles": 0.10,
+            "machinery": 0.08,
+            "other": 0.12
+        }
+    },
+    "vat": {
+        "standard_rate": 0.20,  # 20% VAT on all imports (CIF value)
+        "eu_exemption_threshold": 22.0  # EUR - below this threshold, EU goods exempt
     },
     "octroi_de_mer": {
-        "base_rate": 0.12,
-        "max_rate": 0.22,
-        "article_349_reduction": 0.03  # Additional reduction for Article 349 TFEU
+        # EU Origin - reduced/exempted rates due to RUF cooperation
+        "eu_origin": {
+            "base_rate": 0.05,  # Reduced rate for EU products
+            "ruf_regional_reduction": 0.02,  # Additional RUF cooperation benefits
+            "transit_suriname_bonus": 0.01  # Extra reduction for regional cooperation
+        },
+        # Non-EU Origin - standard rates
+        "non_eu_origin": {
+            "base_rate": 0.15,  # Standard Octroi de Mer rate
+            "article_349_reduction": 0.03,  # Article 349 TFEU benefits
+            "transit_suriname_bonus": 0.02  # Regional cooperation bonus
+        }
     },
     "landing_fees": {
         "cayenne": 850.0,  # EUR per container
@@ -72,7 +100,16 @@ TAX_CONFIG = {
     "processing_fees": {
         "cayenne": 150.0,
         "paramaribo": 75.0,
-        "transit_fee": 200.0  # Additional fee for transit through Suriname
+        "transit_fee": 200.0,  # Additional fee for transit through Suriname
+        "eu_processing_discount": 0.20  # 20% discount for EU origin products
+    },
+    "eu_countries": {
+        # Major EU countries for origin checking
+        "france", "germany", "italy", "spain", "netherlands", "belgium", 
+        "portugal", "austria", "denmark", "sweden", "finland", "ireland",
+        "greece", "poland", "czech republic", "hungary", "slovakia",
+        "slovenia", "estonia", "latvia", "lithuania", "luxembourg",
+        "malta", "cyprus", "croatia", "romania", "bulgaria"
     }
 }
 
