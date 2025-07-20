@@ -315,6 +315,7 @@ def estimate_freight_cost(products: List[Product], route_type: RouteType) -> flo
         land_cost = max(land_volume_cost, land_weight_cost) + land_rates["base_cost"]
         
         return ocean_cost + land_cost
+# Tax calculation functions with origin-based logic  
 def is_eu_origin(origin_country: str) -> bool:
     """Check if product originates from EU member state"""
     return origin_country.lower().strip() in TAX_CONFIG["eu_countries"]
@@ -328,14 +329,14 @@ def calculate_import_duty(product: Product) -> float:
         # Non-EU products subject to standard import duties
         duty_rate = TAX_CONFIG["import_duties"]["non_eu_origin"].get(product.category.value, 0.12)
     
-    return product.value_eur * duty_rate
+    return product.total_value_eur * duty_rate
 
 def calculate_vat(product: Product) -> float:
     """Calculate VAT (20% on CIF value) with EU exemption threshold"""
     if is_eu_origin(product.origin_country) and product.value_eur < TAX_CONFIG["vat"]["eu_exemption_threshold"]:
         return 0.0  # EU products under €22 are VAT exempt
     
-    return product.value_eur * TAX_CONFIG["vat"]["standard_rate"]
+    return product.total_value_eur * TAX_CONFIG["vat"]["standard_rate"]
 
 def calculate_octroi_de_mer(product: Product, route_type: RouteType) -> tuple[float, float]:
     """
@@ -355,7 +356,7 @@ def calculate_octroi_de_mer(product: Product, route_type: RouteType) -> tuple[fl
             total_reduction = ruf_reduction
         
         effective_rate = max(0, base_rate - total_reduction)
-        ruf_savings = product.value_eur * total_reduction
+        ruf_savings = product.total_value_eur * total_reduction
         
     else:
         # Non-EU products subject to standard Octroi de Mer
@@ -370,9 +371,9 @@ def calculate_octroi_de_mer(product: Product, route_type: RouteType) -> tuple[fl
             total_reduction = article_349_reduction
         
         effective_rate = max(0, base_rate - total_reduction)
-        ruf_savings = product.value_eur * total_reduction
+        ruf_savings = product.total_value_eur * total_reduction
     
-    octroi_amount = product.value_eur * effective_rate
+    octroi_amount = product.total_value_eur * effective_rate
     return octroi_amount, ruf_savings
 
 def calculate_route_costs(products: List[Product], route_type: RouteType) -> RouteCalculation:
