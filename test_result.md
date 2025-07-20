@@ -102,86 +102,95 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Build an export platform for French Guiana with DOM region taxes optimization using Suriname transit. Core features: origin-based cost/tax calculation engine (EU vs non-EU), RUF regional cooperation benefits, route optimization (direct vs transit), shipment tracking, documentation management."
+user_problem_statement: "Build an export platform for French Guiana with DOM region taxes optimization using Suriname transit. ENHANCED with cargo dimensions, container optimization, freight calculations including land transport (Paramaribo→Saint-Laurent-du-Maroni→FG)."
 
 backend:
-  - task: "Origin-Based Tax Calculation Engine"
+  - task: "Dimensional Cargo Calculation Engine"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "FIXED: Implemented proper origin-based calculations (EU vs non-EU products), RUF regional cooperation benefits, VAT calculations with EU exemptions"
-      - working: true
-        agent: "testing"
-        comment: "COMPREHENSIVE TESTING PASSED: ✅ EU products (France, Italy) correctly get 0% import duties while Non-EU (South Korea) gets 20%. ✅ VAT exemptions working for EU products under €22 (Italian handbag exempt). ✅ RUF regional cooperation benefits correctly applied (€28.30 direct, €46.95 transit). ✅ Processing fee discounts (20%) applied for EU products. ✅ All 27 EU countries properly recognized. Origin-based tax engine working perfectly."
+        comment: "CRITICAL UPDATE: Added dimensions (L×W×H), quantity, volumetric weight calculations, chargeable weight logic (max of actual vs volumetric), container optimization (20ft/40ft/40ft HC)"
+  
+  - task: "Freight Cost Calculation Engine"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "NEW: Added comprehensive freight calculations - ocean freight (origin to destination), land transport (Paramaribo→Saint-Laurent-du-Maroni→FG), rates by region (Europe/Asia/Americas)"
+  
+  - task: "Container Space Optimization"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "NEW: Container recommendation engine (LCL vs 20ft vs 40ft vs 40ft HC), utilization percentage calculation, mixed cargo optimization"
+
+  - task: "Origin-Based Tax Calculation Engine"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "UPDATED: Now uses total values (quantity × unit_value) for proper multi-unit tax calculations"
   
   - task: "RUF Regional Cooperation Benefits"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "FIXED: Added proper RUF advantages - EU products get reduced Octroi (5% vs 15%), import duty exemptions, processing fee discounts, VAT exemptions under €22"
-      - working: true
-        agent: "testing"
-        comment: "RUF BENEFITS VERIFIED: ✅ EU products get 2% base RUF reduction + 1% additional for Suriname transit (3% total). ✅ Non-EU products get 3% Article 349 reduction + 2% additional for Suriname transit (5% total). ✅ Enhanced regional cooperation correctly provides additional savings for transit route. ✅ Processing fee discounts (20%) applied when EU products present."
+        comment: "UPDATED: Enhanced with proper quantity-based calculations"
   
   - task: "Route Cost Comparison API"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "UPDATED: Enhanced with origin-based calculations and regional cooperation bonuses for Suriname transit"
-      - working: true
-        agent: "testing"
-        comment: "ROUTE COMPARISON WORKING PERFECTLY: ✅ Transit route shows €343.65 savings (23.7%) over direct route. ✅ Enhanced regional cooperation bonuses correctly applied for Suriname transit. ✅ Mixed EU/Non-EU shipments calculated correctly with origin-based logic. ✅ Recommendation engine properly suggests optimal route based on total savings."
+        comment: "ENHANCED: Now includes freight costs, land transport costs, cargo summary integration"
   
-  - task: "Shipment Management API"
+  - task: "Cargo Summary API"
     implemented: true
-    working: true
-    file: "server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "Updated to use new calculation engine with origin-based tax rules"
-      - working: true
-        agent: "testing"
-        comment: "SHIPMENT MANAGEMENT WORKING: ✅ Mixed EU/Non-EU shipments created successfully with correct origin-based calculations. ✅ German machinery (EU) gets 0% duty, Chinese electronics (Non-EU) gets 20% duty. ✅ Route calculations properly embedded in shipment data. ✅ CRUD operations working correctly."
-
-  - task: "Tax Configuration API"
-    implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "ENHANCED: Added comprehensive RUF benefits explanation, EU country classification, origin-based rules"
-      - working: true
-        agent: "testing"
-        comment: "TAX CONFIGURATION ENHANCED: ✅ Complete origin-based tax structure with EU/Non-EU rates. ✅ Comprehensive RUF benefits documentation including EU product benefits and regional cooperation. ✅ All 27 EU countries properly classified. ✅ Enhanced API provides complete tax policy information for frontend integration."
+        comment: "NEW: Endpoint for cargo analytics - total weight, volume, container recommendations, freight estimates"
 
 frontend:
-  - task: "Cost Calculator Interface"
+  - task: "Dimensional Product Entry Interface"
     implemented: true
     working: "NA"
     file: "App.js"
@@ -191,9 +200,21 @@ frontend:
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "UPDATED: Added VAT display and RUF/Regional savings visualization in cost comparison"
+        comment: "ENHANCED: Added dimension fields (L×W×H), quantity input, weight per unit, comprehensive product form validation"
   
-  - task: "Shipment History Dashboard"
+  - task: "Cargo Visualization Dashboard"
+    implemented: true
+    working: "NA"
+    file: "App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "NEW: Cargo summary cards showing total units, weight, volume, volumetric weight, container recommendations, utilization percentages"
+
+  - task: "Enhanced Cost Breakdown Display"
     implemented: true
     working: "NA"
     file: "App.js"
@@ -203,22 +224,24 @@ frontend:
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Working with updated calculation engine"
+        comment: "ENHANCED: Added freight cost breakdowns, land transport costs (Paramaribo→FG), detailed cargo information per product"
 
 metadata:
   created_by: "main_agent"
-  version: "2.0"
-  test_sequence: 1
+  version: "3.0"
+  test_sequence: 2
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Dimensional Cargo Calculation Engine"
+    - "Freight Cost Calculation Engine"
+    - "Container Space Optimization"
+    - "Route Cost Comparison API"
   stuck_tasks: []
-  test_all: false
+  test_all: true
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "CRITICAL FIX IMPLEMENTED: Added proper origin-based tax calculations (EU vs non-EU products) and full RUF regional cooperation benefits. EU products now get import duty exemptions, reduced Octroi de Mer (5% vs 15%), VAT exemptions under €22, and processing fee discounts. Regional cooperation with Suriname provides additional 1-2% Octroi reductions. Ready for comprehensive testing of enhanced calculation engine."
-  - agent: "testing"
-    message: "🎉 COMPREHENSIVE BACKEND TESTING COMPLETED - ALL SYSTEMS WORKING PERFECTLY! ✅ Origin-Based Tax Calculation Engine: EU products (France, Italy) correctly exempt from import duties, Non-EU products (South Korea) properly charged 20%. ✅ RUF Regional Cooperation Benefits: EU products get 2-3% Octroi reductions, Non-EU get 3-5% reductions with enhanced Suriname transit bonuses. ✅ VAT Exemptions: EU products under €22 correctly exempt (Italian handbag). ✅ Processing Fee Discounts: 20% discount applied when EU products present. ✅ All 27 EU countries properly recognized. ✅ Route optimization showing 23.7% savings via Suriname transit. ✅ Mixed EU/Non-EU shipments calculated correctly. Backend is production-ready with full origin-based tax calculations and RUF benefits implementation."
+    message: "MAJOR ENHANCEMENT COMPLETE: Implemented dimensional cargo calculations with L×W×H inputs, quantity handling, volumetric vs actual weight logic, container optimization (20ft/40ft/40ft HC), comprehensive freight cost engine including ocean freight AND land transport (Paramaribo→Saint-Laurent-du-Maroni→French Guiana), cargo visualization dashboard. This now calculates TRUE landed costs with proper freight optimization. Ready for comprehensive testing of enhanced dimensional calculation engine."
