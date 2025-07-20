@@ -631,7 +631,11 @@ class BackendTester:
                 "category": "electronics",
                 "weight_kg": 1.0,
                 "value_eur": 100.0,
-                "origin_country": country
+                "origin_country": country,
+                "length_cm": 20.0,
+                "width_cm": 15.0,
+                "height_cm": 10.0,
+                "quantity": 1
             }]
             
             try:
