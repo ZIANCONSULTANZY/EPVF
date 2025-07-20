@@ -458,6 +458,14 @@ function App() {
                         <span>{formatCurrency(costComparison.transit_route.octroi_de_mer)}</span>
                       </div>
                       <div className="flex justify-between">
+                        <span>Ocean Freight:</span>
+                        <span>{formatCurrency((costComparison.transit_route.freight_cost || 0) - (costComparison.transit_route.land_transport_cost || 0))}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Land Transport (Paramaribo→FG):</span>
+                        <span>{formatCurrency(costComparison.transit_route.land_transport_cost || 0)}</span>
+                      </div>
+                      <div className="flex justify-between">
                         <span>Landing Fees (Paramaribo):</span>
                         <span>{formatCurrency(costComparison.transit_route.landing_fee)}</span>
                       </div>
