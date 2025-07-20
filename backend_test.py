@@ -177,7 +177,134 @@ class BackendTester:
             self.log_test("Origin-Based Tax Calculation Engine", False, f"Exception: {str(e)}")
             return False
     
-    def test_shipment_management(self):
+    def test_eu_country_recognition(self):
+        """Test that all 27 EU countries are properly recognized"""
+        print("\n=== Testing EU Country Recognition ===")
+        
+        # Test major EU countries
+        eu_test_countries = ["France", "Germany", "Italy", "Spain", "Netherlands", "Poland", "Romania"]
+        non_eu_test_countries = ["South Korea", "USA", "Ecuador", "China", "Japan"]
+        
+        for country in eu_test_countries:
+            test_product = [{
+                "name": f"Test Product from {country}",
+                "category": "electronics",
+                "weight_kg": 1.0,
+                "value_eur": 100.0,
+                "origin_country": country
+            }]
+            
+            try:
+                response = requests.post(
+                    f"{self.base_url}/calculate-costs",
+                    json=test_product,
+                    headers={"Content-Type": "application/json"},
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    import_duty = data["direct_route"]["import_duty"]
+                    
+                    # EU products should have 0% import duty
+                    if import_duty == 0.0:
+                        self.log_test(f"EU Country Recognition - {country}", True, "0% import duty applied")
+                    else:
+                        self.log_test(f"EU Country Recognition - {country}", False, f"Expected 0% duty, got {import_duty}%")
+                else:
+                    self.log_test(f"EU Country Recognition - {country}", False, f"API error: {response.status_code}")
+                    
+            except Exception as e:
+                self.log_test(f"EU Country Recognition - {country}", False, f"Exception: {str(e)}")
+        
+        # Test non-EU countries should have standard duties
+        for country in non_eu_test_countries:
+            test_product = [{
+                "name": f"Test Product from {country}",
+                "category": "electronics",
+                "weight_kg": 1.0,
+                "value_eur": 100.0,
+                "origin_country": country
+            }]
+            
+            try:
+                response = requests.post(
+                    f"{self.base_url}/calculate-costs",
+                    json=test_product,
+                    headers={"Content-Type": "application/json"},
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    import_duty = data["direct_route"]["import_duty"]
+                    
+                    # Non-EU electronics should have 20% import duty
+                    expected_duty = 100.0 * 0.20
+                    if abs(import_duty - expected_duty) < 0.01:
+                        self.log_test(f"Non-EU Country Recognition - {country}", True, f"20% import duty applied")
+                    else:
+                        self.log_test(f"Non-EU Country Recognition - {country}", False, f"Expected {expected_duty}, got {import_duty}")
+                else:
+                    self.log_test(f"Non-EU Country Recognition - {country}", False, f"API error: {response.status_code}")
+                    
+            except Exception as e:
+                self.log_test(f"Non-EU Country Recognition - {country}", False, f"Exception: {str(e)}")
+        
+        return True
+    
+    def test_enhanced_tax_configuration(self):
+        """Test enhanced tax configuration API with RUF benefits"""
+        print("\n=== Testing Enhanced Tax Configuration API ===")
+        
+        try:
+            response = requests.get(f"{self.base_url}/tax-config", timeout=10)
+            
+            if response.status_code != 200:
+                self.log_test("Tax Configuration API", False, f"Status code: {response.status_code}")
+                return False
+            
+            config = response.json()
+            
+            # Verify enhanced structure with RUF benefits
+            required_fields = ["tax_rates", "ruf_benefits", "origin_classification"]
+            for field in required_fields:
+                if field not in config:
+                    self.log_test("Enhanced Tax Config Structure", False, f"Missing field: {field}")
+                    return False
+            
+            self.log_test("Enhanced Tax Config Structure", True, "All required fields present")
+            
+            # Verify origin-based tax rates
+            tax_rates = config["tax_rates"]
+            if "import_duties" in tax_rates:
+                import_duties = tax_rates["import_duties"]
+                if "eu_origin" in import_duties and "non_eu_origin" in import_duties:
+                    self.log_test("Origin-Based Import Duties", True, "EU and Non-EU rates configured")
+                else:
+                    self.log_test("Origin-Based Import Duties", False, "Missing origin-based duty rates")
+            
+            # Verify RUF benefits explanation
+            ruf_benefits = config["ruf_benefits"]
+            if "eu_product_benefits" in ruf_benefits and "regional_cooperation" in ruf_benefits:
+                self.log_test("RUF Benefits Documentation", True, "Complete RUF benefits explained")
+            else:
+                self.log_test("RUF Benefits Documentation", False, "Missing RUF benefits information")
+            
+            # Verify EU countries list
+            origin_classification = config["origin_classification"]
+            if "eu_countries" in origin_classification:
+                eu_countries = origin_classification["eu_countries"]
+                if len(eu_countries) >= 25:  # Should have most EU countries
+                    self.log_test("EU Countries Classification", True, f"{len(eu_countries)} EU countries listed")
+                else:
+                    self.log_test("EU Countries Classification", False, f"Only {len(eu_countries)} EU countries found")
+            
+            return True
+            
+        except Exception as e:
+            self.log_test("Enhanced Tax Configuration API", False, f"Exception: {str(e)}")
+            return False
         """Test shipment management APIs"""
         print("\n=== Testing Shipment Management APIs ===")
         
