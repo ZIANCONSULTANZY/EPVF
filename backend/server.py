@@ -377,8 +377,8 @@ def calculate_octroi_de_mer(product: Product, route_type: RouteType) -> tuple[fl
     return octroi_amount, ruf_savings
 
 def calculate_route_costs(products: List[Product], route_type: RouteType) -> RouteCalculation:
-    """Calculate total costs for a specific route with origin-based calculations"""
-    total_value = sum(p.value_eur for p in products)
+    """Calculate total costs for a specific route with origin-based calculations and freight"""
+    total_value = sum(p.total_value_eur for p in products)
     
     # Calculate all tax components
     total_import_duty = sum(calculate_import_duty(p) for p in products)
@@ -394,8 +394,22 @@ def calculate_route_costs(products: List[Product], route_type: RouteType) -> Rou
         total_ruf_savings += ruf_savings
     
     # Landing and processing fees with origin-based discounts
-    eu_products_value = sum(p.value_eur for p in products if is_eu_origin(p.origin_country))
+    eu_products_value = sum(p.total_value_eur for p in products if is_eu_origin(p.origin_country))
     eu_discount_factor = 1 - (TAX_CONFIG["processing_fees"]["eu_processing_discount"] if eu_products_value > 0 else 0)
+    
+    # Calculate freight costs based on cargo dimensions
+    freight_cost = estimate_freight_cost(products, route_type)
+    
+    # Land transport cost (only for Suriname transit)
+    land_transport_cost = 0.0
+    if route_type == RouteType.TRANSIT_SURINAME:
+        # Extract land transport from total freight cost
+        total_volume_cbm = sum(p.total_volume_cbm for p in products)
+        total_weight_tons = sum(p.total_weight_kg for p in products) / 1000
+        land_rates = TAX_CONFIG["freight_rates"]["paramaribo_to_fg"]
+        land_volume_cost = total_volume_cbm * land_rates["rate_per_cbm"]
+        land_weight_cost = total_weight_tons * land_rates["rate_per_ton"]
+        land_transport_cost = max(land_volume_cost, land_weight_cost) + land_rates["base_cost"]
     
     if route_type == RouteType.DIRECT_CAYENNE:
         landing_fee = TAX_CONFIG["landing_fees"]["cayenne"]
@@ -404,18 +418,20 @@ def calculate_route_costs(products: List[Product], route_type: RouteType) -> Rou
         landing_fee = TAX_CONFIG["landing_fees"]["paramaribo"]
         processing_fee = (TAX_CONFIG["processing_fees"]["paramaribo"] + TAX_CONFIG["processing_fees"]["transit_fee"]) * eu_discount_factor
     
-    # Calculate total costs
-    total_cost = total_import_duty + total_vat + total_octroi + landing_fee + processing_fee
+    # Calculate total costs including freight
+    total_cost = total_import_duty + total_vat + total_octroi + landing_fee + processing_fee + freight_cost
     
     return RouteCalculation(
         route_type=route_type,
         total_cost=max(0, total_cost),
         import_duty=total_import_duty,
+        vat=total_vat,
         octroi_de_mer=total_octroi,
         landing_fee=landing_fee,
         processing_fee=processing_fee,
-        article_349_savings=total_ruf_savings,  # RUF/Article 349 combined savings
-        vat=total_vat  # Adding VAT to the response
+        freight_cost=freight_cost,
+        land_transport_cost=land_transport_cost,
+        article_349_savings=total_ruf_savings
     )
 
 # API Routes
