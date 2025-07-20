@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Build an export platform for French Guiana with DOM region taxes optimization using Suriname transit. Core features: cost/tax calculation engine, route optimization (direct vs transit), shipment tracking, documentation management."
+user_problem_statement: "Build an export platform for French Guiana with DOM region taxes optimization using Suriname transit. Core features: origin-based cost/tax calculation engine (EU vs non-EU), RUF regional cooperation benefits, route optimization (direct vs transit), shipment tracking, documentation management."
 
 backend:
   - task: "Tax Calculation Engine"
