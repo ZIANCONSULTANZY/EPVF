@@ -269,30 +269,83 @@ function App() {
               </button>
             </div>
 
-            {/* Products List */}
+            {/* Products List with Cargo Visualization */}
             {products.length > 0 && (
               <div className="bg-white rounded-lg shadow-md p-6">
-                <h3 className="text-lg font-semibold mb-4">Products ({products.length})</h3>
-                <div className="space-y-2">
-                  {products.map((product, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-md">
-                      <div>
-                        <span className="font-medium">{product.name}</span>
-                        <span className="ml-2 text-sm text-gray-600">
-                          ({PRODUCT_CATEGORIES[product.category]}) - {formatCurrency(product.value_eur)}
-                        </span>
-                        {product.origin_country && (
-                          <span className="ml-2 text-sm text-blue-600">from {product.origin_country}</span>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => removeProduct(index)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        Remove
-                      </button>
+                <h3 className="text-lg font-semibold mb-4">Cargo Summary ({products.length} product types)</h3>
+                
+                {/* Cargo Statistics */}
+                {costComparison?.cargo_summary && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div className="bg-blue-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-blue-800">Total Units</h4>
+                      <p className="text-2xl font-bold text-blue-600">{costComparison.cargo_summary.total_units}</p>
                     </div>
-                  ))}
+                    <div className="bg-green-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-green-800">Total Weight</h4>
+                      <p className="text-2xl font-bold text-green-600">{costComparison.cargo_summary.total_weight_kg.toFixed(1)} kg</p>
+                      <p className="text-sm text-green-600">Volumetric: {costComparison.cargo_summary.total_volumetric_weight_kg.toFixed(1)} kg</p>
+                    </div>
+                    <div className="bg-purple-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-purple-800">Total Volume</h4>
+                      <p className="text-2xl font-bold text-purple-600">{costComparison.cargo_summary.total_volume_cbm.toFixed(2)} m³</p>
+                    </div>
+                    <div className="bg-orange-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-orange-800">Container</h4>
+                      <p className="text-lg font-bold text-orange-600">{costComparison.cargo_summary.container_recommendation}</p>
+                      <p className="text-sm text-orange-600">{costComparison.cargo_summary.container_utilization_percentage.toFixed(1)}% utilized</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Products List */}
+                <div className="space-y-2">
+                  {products.map((product, index) => {
+                    const volume = (product.length_cm * product.width_cm * product.height_cm) / 1_000_000;
+                    const totalWeight = product.weight_kg * product.quantity;
+                    const totalValue = product.value_eur * product.quantity;
+                    const volumetricWeight = volume * product.quantity * 167;
+                    
+                    return (
+                      <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-md">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-4">
+                            <span className="font-medium">{product.name}</span>
+                            <span className="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                              {PRODUCT_CATEGORIES[product.category]}
+                            </span>
+                            <span className="text-sm text-gray-600">
+                              Qty: {product.quantity}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 text-sm text-gray-600">
+                            <div>
+                              <span className="font-medium">Dimensions:</span> {product.length_cm}×{product.width_cm}×{product.height_cm}cm
+                            </div>
+                            <div>
+                              <span className="font-medium">Weight:</span> {totalWeight.toFixed(1)}kg 
+                              {volumetricWeight > totalWeight && <span className="text-orange-600"> (Vol: {volumetricWeight.toFixed(1)}kg)</span>}
+                            </div>
+                            <div>
+                              <span className="font-medium">Volume:</span> {(volume * product.quantity).toFixed(3)}m³
+                            </div>
+                            <div>
+                              <span className="font-medium">Value:</span> {formatCurrency(totalValue)}
+                              {product.origin_country && (
+                                <span className="ml-2 text-blue-600">from {product.origin_country}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => removeProduct(index)}
+                          className="text-red-600 hover:text-red-800 ml-4"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
