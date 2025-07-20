@@ -418,6 +418,10 @@ function App() {
                         <span>{formatCurrency(costComparison.direct_route.octroi_de_mer)}</span>
                       </div>
                       <div className="flex justify-between">
+                        <span>Freight Costs:</span>
+                        <span>{formatCurrency(costComparison.direct_route.freight_cost || 0)}</span>
+                      </div>
+                      <div className="flex justify-between">
                         <span>Landing Fees:</span>
                         <span>{formatCurrency(costComparison.direct_route.landing_fee)}</span>
                       </div>
