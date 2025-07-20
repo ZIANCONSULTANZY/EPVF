@@ -344,14 +344,26 @@ async def get_shipment(shipment_id: str):
 
 @api_router.get("/tax-config")
 async def get_tax_config():
-    """Get current tax configuration and rates"""
+    """Get current tax configuration and rates with origin-based rules"""
     return {
         "tax_rates": TAX_CONFIG,
-        "article_349_benefits": {
-            "description": "Article 349 TFEU provides tax advantages for DOM regions like French Guiana",
-            "octroi_reduction": "3% additional reduction on Octroi de Mer",
-            "transit_benefits": "50% additional benefits when using neighboring country transit",
-            "landing_fee_savings": "50% savings using Paramaribo vs Cayenne"
+        "ruf_benefits": {
+            "description": "French Guiana as RUF region enjoys special trade advantages",
+            "eu_product_benefits": {
+                "import_duties": "EU products exempt from import duties",
+                "octroi_reduction": "5% base rate vs 15% for non-EU products",
+                "processing_discount": "20% discount on processing fees",
+                "vat_exemption": "Products under €22 exempt from VAT"
+            },
+            "regional_cooperation": {
+                "suriname_transit": "Additional 1-2% Octroi reduction for regional cooperation",
+                "landing_fee_savings": "50% savings using Paramaribo vs Cayenne"
+            },
+            "article_349_tfeu": "DOM regions benefit from special EU considerations for neighboring trade"
+        },
+        "origin_classification": {
+            "eu_countries": list(TAX_CONFIG["eu_countries"]),
+            "benefits": "Products from EU member states receive preferential tax treatment"
         }
     }
 
