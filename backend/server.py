@@ -127,11 +127,12 @@ class RouteCalculation(BaseModel):
     route_type: RouteType
     total_cost: float
     import_duty: float
+    vat: float = 0.0
     octroi_de_mer: float
     landing_fee: float
     processing_fee: float
     savings_vs_direct: Optional[float] = None
-    article_349_savings: float = 0.0
+    article_349_savings: float = 0.0  # Combined RUF/Article 349 savings
 
 class Shipment(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
