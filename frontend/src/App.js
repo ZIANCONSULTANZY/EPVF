@@ -633,6 +633,8 @@ function App() {
               </div>
             )}
           </div>
+        )}
+
         {activeTab === 'variables' && (
           <div className="space-y-6">
             {/* Configuration Header */}
