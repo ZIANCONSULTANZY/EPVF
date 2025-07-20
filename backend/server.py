@@ -157,22 +157,66 @@ class CostComparison(BaseModel):
     savings_percentage: float
     recommendation: str
 
-# Tax calculation functions
-def calculate_import_duty(product: Product) -> float:
-    """Calculate import duty based on product category and Article 349 TFEU benefits"""
-    base_rate = TAX_CONFIG["import_duties"].get(product.category.value, 0.12)
-    return product.value_eur * base_rate
+# Tax calculation functions with origin-based logic
+def is_eu_origin(origin_country: str) -> bool:
+    """Check if product originates from EU member state"""
+    return origin_country.lower().strip() in TAX_CONFIG["eu_countries"]
 
-def calculate_octroi_de_mer(product: Product, is_article_349_eligible: bool = True) -> float:
-    """Calculate Octroi de Mer with Article 349 TFEU reductions"""
-    base_rate = TAX_CONFIG["octroi_de_mer"]["base_rate"]
-    if is_article_349_eligible:
-        # Article 349 TFEU provides additional reductions for DOM regions
-        effective_rate = max(0, base_rate - TAX_CONFIG["octroi_de_mer"]["article_349_reduction"])
+def calculate_import_duty(product: Product) -> float:
+    """Calculate import duty based on product category and origin (EU vs non-EU)"""
+    if is_eu_origin(product.origin_country):
+        # EU products are exempt from import duties in French Guiana
+        duty_rate = TAX_CONFIG["import_duties"]["eu_origin"].get(product.category.value, 0.00)
     else:
-        effective_rate = base_rate
+        # Non-EU products subject to standard import duties
+        duty_rate = TAX_CONFIG["import_duties"]["non_eu_origin"].get(product.category.value, 0.12)
     
-    return product.value_eur * effective_rate
+    return product.value_eur * duty_rate
+
+def calculate_vat(product: Product) -> float:
+    """Calculate VAT (20% on CIF value) with EU exemption threshold"""
+    if is_eu_origin(product.origin_country) and product.value_eur < TAX_CONFIG["vat"]["eu_exemption_threshold"]:
+        return 0.0  # EU products under €22 are VAT exempt
+    
+    return product.value_eur * TAX_CONFIG["vat"]["standard_rate"]
+
+def calculate_octroi_de_mer(product: Product, route_type: RouteType) -> tuple[float, float]:
+    """
+    Calculate Octroi de Mer with origin-based rates and RUF/regional cooperation benefits
+    Returns: (octroi_amount, ruf_savings)
+    """
+    if is_eu_origin(product.origin_country):
+        # EU products get preferential Octroi de Mer rates
+        base_rate = TAX_CONFIG["octroi_de_mer"]["eu_origin"]["base_rate"]
+        ruf_reduction = TAX_CONFIG["octroi_de_mer"]["eu_origin"]["ruf_regional_reduction"]
+        
+        # Additional benefits for Suriname transit (regional cooperation)
+        if route_type == RouteType.TRANSIT_SURINAME:
+            transit_bonus = TAX_CONFIG["octroi_de_mer"]["eu_origin"]["transit_suriname_bonus"]
+            total_reduction = ruf_reduction + transit_bonus
+        else:
+            total_reduction = ruf_reduction
+        
+        effective_rate = max(0, base_rate - total_reduction)
+        ruf_savings = product.value_eur * total_reduction
+        
+    else:
+        # Non-EU products subject to standard Octroi de Mer
+        base_rate = TAX_CONFIG["octroi_de_mer"]["non_eu_origin"]["base_rate"]
+        article_349_reduction = TAX_CONFIG["octroi_de_mer"]["non_eu_origin"]["article_349_reduction"]
+        
+        # Additional benefits for Suriname transit
+        if route_type == RouteType.TRANSIT_SURINAME:
+            transit_bonus = TAX_CONFIG["octroi_de_mer"]["non_eu_origin"]["transit_suriname_bonus"]
+            total_reduction = article_349_reduction + transit_bonus
+        else:
+            total_reduction = article_349_reduction
+        
+        effective_rate = max(0, base_rate - total_reduction)
+        ruf_savings = product.value_eur * total_reduction
+    
+    octroi_amount = product.value_eur * effective_rate
+    return octroi_amount, ruf_savings
 
 def calculate_route_costs(products: List[Product], route_type: RouteType) -> RouteCalculation:
     """Calculate total costs for a specific route"""
