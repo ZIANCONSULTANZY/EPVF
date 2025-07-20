@@ -103,6 +103,22 @@ TAX_CONFIG = {
         "transit_fee": 200.0,  # Additional fee for transit through Suriname
         "eu_processing_discount": 0.20  # 20% discount for EU origin products
     },
+    "freight_rates": {
+        # Sea freight rates per CBM or per ton (whichever is higher)
+        "europe_to_cayenne": {"rate_per_cbm": 120.0, "rate_per_ton": 180.0},
+        "europe_to_paramaribo": {"rate_per_cbm": 85.0, "rate_per_ton": 140.0},
+        "asia_to_cayenne": {"rate_per_cbm": 150.0, "rate_per_ton": 220.0},
+        "asia_to_paramaribo": {"rate_per_cbm": 110.0, "rate_per_ton": 180.0},
+        "americas_to_cayenne": {"rate_per_cbm": 100.0, "rate_per_ton": 160.0},
+        "americas_to_paramaribo": {"rate_per_cbm": 75.0, "rate_per_ton": 130.0},
+        # Land transport from Paramaribo to French Guiana
+        "paramaribo_to_fg": {"rate_per_cbm": 45.0, "rate_per_ton": 65.0, "base_cost": 200.0}
+    },
+    "container_specs": {
+        "20ft": {"volume_cbm": 33.2, "max_weight_kg": 21600},
+        "40ft": {"volume_cbm": 67.7, "max_weight_kg": 26500},
+        "40ft_hc": {"volume_cbm": 76.4, "max_weight_kg": 26500}
+    },
     "eu_countries": {
         # Major EU countries for origin checking
         "france", "germany", "italy", "spain", "netherlands", "belgium", 
