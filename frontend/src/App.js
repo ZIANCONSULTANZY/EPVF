@@ -975,3 +975,5 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
     </form>
   );
 };
+
+export default App;
