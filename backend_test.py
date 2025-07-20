@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Backend API Testing for French Guiana Import Optimization Platform
-Tests all critical backend APIs including tax calculation, route optimization, and shipment management.
+ENHANCED TESTING: Focus on Origin-Based Tax Calculations and RUF Benefits
+Tests EU vs Non-EU product treatment, regional cooperation benefits, and route optimization.
 """
 
 import requests
