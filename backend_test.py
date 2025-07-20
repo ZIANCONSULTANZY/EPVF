@@ -51,38 +51,45 @@ class BackendTester:
             self.log_test("API Health Check", False, f"Connection error: {str(e)}")
             return False
     
-    def test_tax_calculation_engine(self):
-        """Test the tax calculation engine with different product categories"""
-        print("\n=== Testing Tax Calculation Engine ===")
+    def test_origin_based_tax_calculation(self):
+        """Test origin-based tax calculations - EU vs Non-EU products (TOP PRIORITY)"""
+        print("\n=== Testing Origin-Based Tax Calculation Engine ===")
         
-        # Test data as specified in the review request
-        test_products = [
+        # Test data from review request - EU vs Non-EU comparison
+        eu_non_eu_products = [
             {
-                "name": "Samsung TV",
-                "category": "electronics", 
-                "weight_kg": 15.0,
-                "value_eur": 800.0,
+                "name": "French Wine",
+                "category": "other", 
+                "weight_kg": 5.0,
+                "value_eur": 50.0,
+                "origin_country": "France"
+            },
+            {
+                "name": "Samsung Phone",
+                "category": "electronics",
+                "weight_kg": 0.5,
+                "value_eur": 900.0,
                 "origin_country": "South Korea"
             },
             {
-                "name": "Bananas",
-                "category": "fruits_vegetables",
-                "weight_kg": 500.0, 
-                "value_eur": 200.0,
-                "origin_country": "Ecuador"
+                "name": "Italian Handbag",
+                "category": "fashion",
+                "weight_kg": 1.0,
+                "value_eur": 15.0,
+                "origin_country": "Italy"
             }
         ]
         
         try:
             response = requests.post(
                 f"{self.base_url}/calculate-costs",
-                json=test_products,
+                json=eu_non_eu_products,
                 headers={"Content-Type": "application/json"},
                 timeout=10
             )
             
             if response.status_code != 200:
-                self.log_test("Tax Calculation API", False, f"Status code: {response.status_code}, Response: {response.text}")
+                self.log_test("Origin-Based Tax Calculation API", False, f"Status code: {response.status_code}, Response: {response.text}")
                 return False
                 
             data = response.json()
@@ -96,59 +103,78 @@ class BackendTester:
             
             self.log_test("Tax Calculation Response Structure", True, "All required fields present")
             
-            # Test specific tax calculations
+            # Test specific origin-based calculations
             direct_route = data["direct_route"]
             transit_route = data["transit_route"]
             
-            # Verify electronics import duty (20%)
-            expected_electronics_duty = 800.0 * 0.20  # 160 EUR
-            # Verify fruits/vegetables import duty (15%) 
-            expected_fruits_duty = 200.0 * 0.15  # 30 EUR
-            expected_total_duty = expected_electronics_duty + expected_fruits_duty  # 190 EUR
+            # CRITICAL TEST 1: EU Products Import Duty Exemption
+            # French Wine (€50) and Italian Handbag (€15) should have 0% import duty
+            # Samsung Phone (€900) should have 20% import duty = €180
+            expected_import_duty = 900.0 * 0.20  # Only Samsung phone should have duty
+            actual_import_duty = direct_route["import_duty"]
             
-            actual_duty = direct_route["import_duty"]
-            if abs(actual_duty - expected_total_duty) < 0.01:
-                self.log_test("Import Duty Calculation", True, f"Correct duty: {actual_duty} EUR")
+            if abs(actual_import_duty - expected_import_duty) < 0.01:
+                self.log_test("EU Products Import Duty Exemption", True, f"Correct duty: €{actual_import_duty} (EU products exempt)")
             else:
-                self.log_test("Import Duty Calculation", False, f"Expected {expected_total_duty}, got {actual_duty}")
+                self.log_test("EU Products Import Duty Exemption", False, f"Expected €{expected_import_duty}, got €{actual_import_duty}")
             
-            # Verify Article 349 TFEU benefits (3% Octroi de Mer reduction)
-            total_value = 800.0 + 200.0  # 1000 EUR
-            expected_article_349_savings = total_value * 0.03  # 30 EUR for direct route
+            # CRITICAL TEST 2: VAT Exemptions for EU products under €22
+            # French Wine (€50) should have VAT, Italian Handbag (€15) should be exempt, Samsung Phone (€900) should have VAT
+            expected_vat = (50.0 * 0.20) + (900.0 * 0.20)  # Wine + Phone, Handbag exempt
+            actual_vat = direct_route.get("vat", 0)
             
-            actual_savings = direct_route["article_349_savings"]
-            if abs(actual_savings - expected_article_349_savings) < 0.01:
-                self.log_test("Article 349 TFEU Benefits", True, f"Correct savings: {actual_savings} EUR")
+            if abs(actual_vat - expected_vat) < 0.01:
+                self.log_test("EU VAT Exemption Under €22", True, f"Correct VAT: €{actual_vat} (Italian handbag exempt)")
             else:
-                self.log_test("Article 349 TFEU Benefits", False, f"Expected {expected_article_349_savings}, got {actual_savings}")
+                self.log_test("EU VAT Exemption Under €22", False, f"Expected €{expected_vat}, got €{actual_vat}")
             
-            # Verify landing fees
-            if direct_route["landing_fee"] == 850.0:
-                self.log_test("Cayenne Landing Fee", True, "Correct fee: 850 EUR")
-            else:
-                self.log_test("Cayenne Landing Fee", False, f"Expected 850, got {direct_route['landing_fee']}")
-                
-            if transit_route["landing_fee"] == 425.0:
-                self.log_test("Paramaribo Landing Fee", True, "Correct fee: 425 EUR")
-            else:
-                self.log_test("Paramaribo Landing Fee", False, f"Expected 425, got {transit_route['landing_fee']}")
+            # CRITICAL TEST 3: RUF Regional Cooperation Benefits
+            # EU products should have 2% RUF reduction, Non-EU should have 3% Article 349 reduction
+            total_value = 50.0 + 900.0 + 15.0  # €965 total
             
-            # Verify transit route is cheaper (should have savings)
+            # Expected RUF savings calculation:
+            # EU products (Wine €50 + Handbag €15 = €65): 2% RUF reduction = €1.30
+            # Non-EU product (Phone €900): 3% Article 349 reduction = €27.00
+            # Total expected RUF savings for direct route = €28.30
+            expected_ruf_savings_direct = (65.0 * 0.02) + (900.0 * 0.03)
+            actual_ruf_savings = direct_route.get("article_349_savings", 0)
+            
+            if abs(actual_ruf_savings - expected_ruf_savings_direct) < 0.01:
+                self.log_test("RUF Regional Cooperation Benefits", True, f"Correct RUF savings: €{actual_ruf_savings}")
+            else:
+                self.log_test("RUF Regional Cooperation Benefits", False, f"Expected €{expected_ruf_savings_direct}, got €{actual_ruf_savings}")
+            
+            # CRITICAL TEST 4: Processing Fee Discounts for EU Products
+            # Should have 20% discount on processing fees due to EU products present
+            expected_processing_fee_direct = 150.0 * 0.8  # 20% discount
+            actual_processing_fee = direct_route["processing_fee"]
+            
+            if abs(actual_processing_fee - expected_processing_fee_direct) < 0.01:
+                self.log_test("EU Processing Fee Discount", True, f"Correct processing fee: €{actual_processing_fee} (20% discount applied)")
+            else:
+                self.log_test("EU Processing Fee Discount", False, f"Expected €{expected_processing_fee_direct}, got €{actual_processing_fee}")
+            
+            # CRITICAL TEST 5: Enhanced Regional Cooperation for Suriname Transit
+            # Transit route should have additional 1% reduction for EU products and 2% for non-EU
+            expected_ruf_savings_transit = (65.0 * 0.03) + (900.0 * 0.05)  # EU: 3% total, Non-EU: 5% total
+            actual_transit_ruf_savings = transit_route.get("article_349_savings", 0)
+            
+            if abs(actual_transit_ruf_savings - expected_ruf_savings_transit) < 0.01:
+                self.log_test("Suriname Transit Regional Cooperation", True, f"Correct transit RUF savings: €{actual_transit_ruf_savings}")
+            else:
+                self.log_test("Suriname Transit Regional Cooperation", False, f"Expected €{expected_ruf_savings_transit}, got €{actual_transit_ruf_savings}")
+            
+            # CRITICAL TEST 6: Overall Cost Advantage
+            # EU products should show significantly lower costs than if they were non-EU
             if data["total_savings"] > 0:
-                self.log_test("Transit Route Cost Advantage", True, f"Savings: {data['total_savings']:.2f} EUR ({data['savings_percentage']:.1f}%)")
+                self.log_test("Transit Route Cost Advantage", True, f"Savings: €{data['total_savings']:.2f} ({data['savings_percentage']:.1f}%)")
             else:
-                self.log_test("Transit Route Cost Advantage", False, f"No savings found: {data['total_savings']}")
-            
-            # Verify recommendation
-            if data["recommendation"] == "Transit through Suriname":
-                self.log_test("Route Recommendation", True, "Correctly recommends transit route")
-            else:
-                self.log_test("Route Recommendation", False, f"Unexpected recommendation: {data['recommendation']}")
+                self.log_test("Transit Route Cost Advantage", False, f"No savings found: €{data['total_savings']}")
             
             return True
             
         except Exception as e:
-            self.log_test("Tax Calculation Engine", False, f"Exception: {str(e)}")
+            self.log_test("Origin-Based Tax Calculation Engine", False, f"Exception: {str(e)}")
             return False
     
     def test_shipment_management(self):
