@@ -59,6 +59,53 @@ function App() {
     }
   };
 
+  const fetchConfiguration = async () => {
+    try {
+      const response = await axios.get(`${API}/configuration`);
+      setConfiguration(response.data);
+    } catch (error) {
+      console.error('Error fetching configuration:', error);
+    }
+  };
+
+  const fetchConfigHistory = async () => {
+    try {
+      const response = await axios.get(`${API}/configuration/history`);
+      setConfigHistory(response.data);
+    } catch (error) {
+      console.error('Error fetching configuration history:', error);
+    }
+  };
+
+  const updateConfiguration = async (updatedConfig) => {
+    setLoading(true);
+    try {
+      await axios.post(`${API}/configuration`, updatedConfig);
+      alert('Configuration updated successfully!');
+      await fetchConfiguration();
+      await fetchConfigHistory();
+    } catch (error) {
+      console.error('Error updating configuration:', error);
+      alert('Error updating configuration. Please try again.');
+    }
+    setLoading(false);
+  };
+
+  const resetConfiguration = async () => {
+    if (window.confirm('Are you sure you want to reset to default configuration?')) {
+      setLoading(true);
+      try {
+        await axios.post(`${API}/configuration/reset`);
+        alert('Configuration reset to default successfully!');
+        await fetchConfiguration();
+      } catch (error) {
+        console.error('Error resetting configuration:', error);
+        alert('Error resetting configuration. Please try again.');
+      }
+      setLoading(false);
+    }
+  };
+
   const addProduct = () => {
     if (!newProduct.name || !newProduct.value_eur || !newProduct.length_cm || !newProduct.width_cm || !newProduct.height_cm) {
       alert('Please fill in product name, value, and all dimensions');
