@@ -216,6 +216,24 @@ class ShipmentCreate(BaseModel):
     origin_port: str
     notes: Optional[str] = None
 
+# Models for configuration management
+class TaxConfigUpdate(BaseModel):
+    import_duties: Dict[str, Dict[str, float]]
+    vat: Dict[str, float]
+    octroi_de_mer: Dict[str, Dict[str, float]]
+    landing_fees: Dict[str, float]
+    processing_fees: Dict[str, float]
+    freight_rates: Dict[str, Dict[str, float]]
+    container_specs: Dict[str, Dict[str, float]]
+
+class ConfigurationSettings(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str = "Current Configuration"
+    tax_config: Dict
+    created_date: datetime = Field(default_factory=datetime.utcnow)
+    updated_date: datetime = Field(default_factory=datetime.utcnow)
+    is_active: bool = True
+
 class CostComparison(BaseModel):
     direct_route: RouteCalculation
     transit_route: RouteCalculation
