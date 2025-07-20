@@ -122,6 +122,42 @@ class Product(BaseModel):
     value_eur: float
     origin_country: str
     hs_code: Optional[str] = None
+    # CRITICAL: Adding dimensions for proper landed cost calculations
+    length_cm: float
+    width_cm: float
+    height_cm: float
+    quantity: int = 1  # Number of units
+    
+    # Calculated properties
+    @property
+    def volume_cbm_per_unit(self) -> float:
+        """Calculate volume per unit in cubic meters"""
+        return (self.length_cm * self.width_cm * self.height_cm) / 1_000_000
+    
+    @property
+    def total_volume_cbm(self) -> float:
+        """Total volume for all units"""
+        return self.volume_cbm_per_unit * self.quantity
+    
+    @property
+    def total_weight_kg(self) -> float:
+        """Total weight for all units"""
+        return self.weight_kg * self.quantity
+    
+    @property
+    def volumetric_weight_kg(self) -> float:
+        """Calculate volumetric weight for sea freight (1 CBM = 167 kg)"""
+        return self.total_volume_cbm * 167
+    
+    @property
+    def chargeable_weight_kg(self) -> float:
+        """Chargeable weight is the maximum of actual or volumetric weight"""
+        return max(self.total_weight_kg, self.volumetric_weight_kg)
+    
+    @property
+    def total_value_eur(self) -> float:
+        """Total value for all units"""
+        return self.value_eur * self.quantity
 
 class RouteCalculation(BaseModel):
     route_type: RouteType
