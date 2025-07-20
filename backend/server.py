@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional, Dict
 import uuid
 from datetime import datetime
-
+from enum import Enum
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -20,37 +20,245 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="French Guiana Import Optimization Platform")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Enums
+class ProductCategory(str, Enum):
+    ELECTRONICS = "electronics"
+    FASHION = "fashion" 
+    JEWELRY = "jewelry"
+    FOOD_SUPPLEMENTS = "food_supplements"
+    BOOKS = "books"
+    FRUITS_VEGETABLES = "fruits_vegetables"
+    VEHICLES = "vehicles"
+    MACHINERY = "machinery"
+    OTHER = "other"
 
-# Define Models
-class StatusCheck(BaseModel):
+class RouteType(str, Enum):
+    DIRECT_CAYENNE = "direct_cayenne"
+    TRANSIT_SURINAME = "transit_suriname"
+
+class ShipmentStatus(str, Enum):
+    PLANNING = "planning"
+    IN_TRANSIT = "in_transit"
+    CUSTOMS = "customs"
+    DELIVERED = "delivered"
+
+# Tax rates and fees configuration
+TAX_CONFIG = {
+    "import_duties": {
+        "electronics": 0.20,
+        "fashion": 0.20,
+        "jewelry": 0.00,
+        "food_supplements": 0.09,
+        "books": 0.00,
+        "fruits_vegetables": 0.15,
+        "vehicles": 0.10,
+        "machinery": 0.08,
+        "other": 0.12
+    },
+    "octroi_de_mer": {
+        "base_rate": 0.12,
+        "max_rate": 0.22,
+        "article_349_reduction": 0.03  # Additional reduction for Article 349 TFEU
+    },
+    "landing_fees": {
+        "cayenne": 850.0,  # EUR per container
+        "paramaribo": 425.0  # EUR per container (50% of Cayenne)
+    },
+    "processing_fees": {
+        "cayenne": 150.0,
+        "paramaribo": 75.0,
+        "transit_fee": 200.0  # Additional fee for transit through Suriname
+    }
+}
+
+# Models
+class Product(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    name: str
+    category: ProductCategory
+    weight_kg: float
+    value_eur: float
+    origin_country: str
+    hs_code: Optional[str] = None
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class RouteCalculation(BaseModel):
+    route_type: RouteType
+    total_cost: float
+    import_duty: float
+    octroi_de_mer: float
+    landing_fee: float
+    processing_fee: float
+    savings_vs_direct: Optional[float] = None
+    article_349_savings: float = 0.0
 
-# Add your routes to the router instead of directly to app
+class Shipment(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    products: List[Product]
+    origin_port: str
+    destination: str = "French Guiana"
+    selected_route: RouteType
+    status: ShipmentStatus = ShipmentStatus.PLANNING
+    created_date: datetime = Field(default_factory=datetime.utcnow)
+    estimated_delivery: Optional[datetime] = None
+    route_calculations: Dict[RouteType, RouteCalculation] = {}
+    notes: Optional[str] = None
+
+class ShipmentCreate(BaseModel):
+    products: List[Product]
+    origin_port: str
+    notes: Optional[str] = None
+
+class CostComparison(BaseModel):
+    direct_route: RouteCalculation
+    transit_route: RouteCalculation
+    total_savings: float
+    savings_percentage: float
+    recommendation: str
+
+# Tax calculation functions
+def calculate_import_duty(product: Product) -> float:
+    """Calculate import duty based on product category and Article 349 TFEU benefits"""
+    base_rate = TAX_CONFIG["import_duties"].get(product.category.value, 0.12)
+    return product.value_eur * base_rate
+
+def calculate_octroi_de_mer(product: Product, is_article_349_eligible: bool = True) -> float:
+    """Calculate Octroi de Mer with Article 349 TFEU reductions"""
+    base_rate = TAX_CONFIG["octroi_de_mer"]["base_rate"]
+    if is_article_349_eligible:
+        # Article 349 TFEU provides additional reductions for DOM regions
+        effective_rate = max(0, base_rate - TAX_CONFIG["octroi_de_mer"]["article_349_reduction"])
+    else:
+        effective_rate = base_rate
+    
+    return product.value_eur * effective_rate
+
+def calculate_route_costs(products: List[Product], route_type: RouteType) -> RouteCalculation:
+    """Calculate total costs for a specific route"""
+    total_value = sum(p.value_eur for p in products)
+    total_import_duty = sum(calculate_import_duty(p) for p in products)
+    total_octroi = sum(calculate_octroi_de_mer(p, is_article_349_eligible=True) for p in products)
+    
+    # Landing and processing fees
+    if route_type == RouteType.DIRECT_CAYENNE:
+        landing_fee = TAX_CONFIG["landing_fees"]["cayenne"]
+        processing_fee = TAX_CONFIG["processing_fees"]["cayenne"]
+        article_349_savings = total_value * TAX_CONFIG["octroi_de_mer"]["article_349_reduction"]
+    else:  # Transit through Suriname
+        landing_fee = TAX_CONFIG["landing_fees"]["paramaribo"]
+        processing_fee = TAX_CONFIG["processing_fees"]["paramaribo"] + TAX_CONFIG["processing_fees"]["transit_fee"]
+        # Additional Article 349 benefits for transit trade with neighboring countries
+        article_349_savings = total_value * (TAX_CONFIG["octroi_de_mer"]["article_349_reduction"] * 1.5)
+    
+    total_cost = total_import_duty + total_octroi + landing_fee + processing_fee - article_349_savings
+    
+    return RouteCalculation(
+        route_type=route_type,
+        total_cost=max(0, total_cost),
+        import_duty=total_import_duty,
+        octroi_de_mer=total_octroi,
+        landing_fee=landing_fee,
+        processing_fee=processing_fee,
+        article_349_savings=article_349_savings
+    )
+
+# API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "French Guiana Import Optimization Platform API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+@api_router.post("/calculate-costs", response_model=CostComparison)
+async def calculate_costs(products: List[Product]):
+    """Calculate and compare costs for both routes"""
+    try:
+        direct_calc = calculate_route_costs(products, RouteType.DIRECT_CAYENNE)
+        transit_calc = calculate_route_costs(products, RouteType.TRANSIT_SURINAME)
+        
+        # Add savings comparison
+        transit_calc.savings_vs_direct = direct_calc.total_cost - transit_calc.total_cost
+        
+        total_savings = direct_calc.total_cost - transit_calc.total_cost
+        savings_percentage = (total_savings / direct_calc.total_cost * 100) if direct_calc.total_cost > 0 else 0
+        
+        recommendation = "Transit through Suriname" if total_savings > 0 else "Direct to Cayenne"
+        
+        return CostComparison(
+            direct_route=direct_calc,
+            transit_route=transit_calc,
+            total_savings=total_savings,
+            savings_percentage=savings_percentage,
+            recommendation=recommendation
+        )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error calculating costs: {str(e)}")
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+@api_router.post("/shipments", response_model=Shipment)
+async def create_shipment(shipment_data: ShipmentCreate):
+    """Create a new shipment with route calculations"""
+    try:
+        # Calculate costs for both routes
+        direct_calc = calculate_route_costs(shipment_data.products, RouteType.DIRECT_CAYENNE)
+        transit_calc = calculate_route_costs(shipment_data.products, RouteType.TRANSIT_SURINAME)
+        transit_calc.savings_vs_direct = direct_calc.total_cost - transit_calc.total_cost
+        
+        # Determine optimal route
+        selected_route = RouteType.TRANSIT_SURINAME if transit_calc.savings_vs_direct > 0 else RouteType.DIRECT_CAYENNE
+        
+        shipment = Shipment(
+            products=shipment_data.products,
+            origin_port=shipment_data.origin_port,
+            selected_route=selected_route,
+            route_calculations={
+                RouteType.DIRECT_CAYENNE: direct_calc,
+                RouteType.TRANSIT_SURINAME: transit_calc
+            },
+            notes=shipment_data.notes
+        )
+        
+        # Save to database
+        await db.shipments.insert_one(shipment.dict())
+        return shipment
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error creating shipment: {str(e)}")
+
+@api_router.get("/shipments", response_model=List[Shipment])
+async def get_shipments():
+    """Get all shipments"""
+    try:
+        shipments = await db.shipments.find().sort("created_date", -1).to_list(100)
+        return [Shipment(**shipment) for shipment in shipments]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error retrieving shipments: {str(e)}")
+
+@api_router.get("/shipments/{shipment_id}", response_model=Shipment)
+async def get_shipment(shipment_id: str):
+    """Get specific shipment by ID"""
+    try:
+        shipment = await db.shipments.find_one({"id": shipment_id})
+        if not shipment:
+            raise HTTPException(status_code=404, detail="Shipment not found")
+        return Shipment(**shipment)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error retrieving shipment: {str(e)}")
+
+@api_router.get("/tax-config")
+async def get_tax_config():
+    """Get current tax configuration and rates"""
+    return {
+        "tax_rates": TAX_CONFIG,
+        "article_349_benefits": {
+            "description": "Article 349 TFEU provides tax advantages for DOM regions like French Guiana",
+            "octroi_reduction": "3% additional reduction on Octroi de Mer",
+            "transit_benefits": "50% additional benefits when using neighboring country transit",
+            "landing_fee_savings": "50% savings using Paramaribo vs Cayenne"
+        }
+    }
 
 # Include the router in the main app
 app.include_router(api_router)
