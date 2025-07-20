@@ -105,65 +105,65 @@
 user_problem_statement: "Build an export platform for French Guiana with DOM region taxes optimization using Suriname transit. Core features: origin-based cost/tax calculation engine (EU vs non-EU), RUF regional cooperation benefits, route optimization (direct vs transit), shipment tracking, documentation management."
 
 backend:
-  - task: "Tax Calculation Engine"
+  - task: "Origin-Based Tax Calculation Engine"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implemented tax calculation with DOM Article 349 TFEU benefits, import duties, Octroi de Mer calculations"
-      - working: true
-        agent: "testing"
-        comment: "✅ COMPREHENSIVE TESTING PASSED - All tax calculations working correctly: Electronics 20% duty (160 EUR), Fruits/vegetables 15% duty (30 EUR), Jewelry 0% duty verified. Article 349 TFEU benefits correctly applied (3% Octroi reduction = 30 EUR for 1000 EUR value). Landing fees accurate: Cayenne 850 EUR, Paramaribo 425 EUR. Transit route shows 25.2% savings (315 EUR) over direct route."
+        comment: "FIXED: Implemented proper origin-based calculations (EU vs non-EU products), RUF regional cooperation benefits, VAT calculations with EU exemptions"
+  
+  - task: "RUF Regional Cooperation Benefits"
+    implemented: true
+    working: "NA"
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "FIXED: Added proper RUF advantages - EU products get reduced Octroi (5% vs 15%), import duty exemptions, processing fee discounts, VAT exemptions under €22"
   
   - task: "Route Cost Comparison API"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Created /calculate-costs endpoint comparing direct Cayenne vs Suriname transit routes"
-      - working: true
-        agent: "testing"
-        comment: "✅ ROUTE COMPARISON WORKING PERFECTLY - /api/calculate-costs endpoint correctly compares direct vs transit routes. Transit through Suriname consistently cheaper due to 50% landing fee savings (425 vs 850 EUR) and enhanced Article 349 benefits. API correctly recommends optimal route based on cost analysis."
+        comment: "UPDATED: Enhanced with origin-based calculations and regional cooperation bonuses for Suriname transit"
   
   - task: "Shipment Management API"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Implemented shipment creation and retrieval endpoints with MongoDB storage"
-      - working: true
-        agent: "testing"
-        comment: "✅ SHIPMENT MANAGEMENT FULLY FUNCTIONAL - All CRUD operations working: POST /api/shipments creates shipments with route calculations, GET /api/shipments retrieves all shipments, GET /api/shipments/{id} fetches specific shipments. MongoDB integration working correctly, shipments include optimal route selection and cost comparisons."
+        comment: "Updated to use new calculation engine with origin-based tax rules"
 
   - task: "Tax Configuration API"
     implemented: true
-    working: true
+    working: "NA"
     file: "server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
-        comment: "Created endpoint to return current tax rates and Article 349 benefits information"
-      - working: true
-        agent: "testing"
-        comment: "✅ TAX CONFIG API WORKING - /api/tax-config returns complete tax configuration including import duties by category, Octroi de Mer rates, landing fees, and Article 349 TFEU benefits documentation. All rates verified accurate."
+        comment: "ENHANCED: Added comprehensive RUF benefits explanation, EU country classification, origin-based rules"
 
 frontend:
   - task: "Cost Calculator Interface"
