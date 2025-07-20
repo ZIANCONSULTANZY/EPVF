@@ -823,9 +823,13 @@ class BackendTester:
             print("\n❌ API is not accessible. Stopping tests.")
             return False
         
-        # Run all test suites with priority on origin-based testing
+        # Run all test suites with priority on dimensional cargo testing
         test_suites = [
-            self.test_origin_based_tax_calculation,  # TOP PRIORITY
+            self.test_dimensional_cargo_calculation_engine,  # TOP PRIORITY
+            self.test_freight_cost_calculation_engine,       # CRITICAL
+            self.test_container_space_optimization,          # HIGH PRIORITY
+            self.test_cargo_summary_api,                     # MEDIUM PRIORITY
+            self.test_origin_based_tax_calculation,          # HIGH PRIORITY
             self.test_eu_country_recognition,
             self.test_enhanced_tax_configuration,
             self.test_shipment_management_with_origin_calculations,
