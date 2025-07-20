@@ -657,11 +657,20 @@ function App() {
               </p>
             </div>
 
-            {configuration && <VariablesForm 
-              configuration={configuration} 
-              onUpdate={updateConfiguration}
-              loading={loading}
-            />}
+            {/* Show loading or configuration form */}
+            {!configuration ? (
+              <div className="bg-white rounded-lg shadow-md p-6 text-center">
+                <p className="text-gray-500">Loading configuration...</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <VariablesForm 
+                  configuration={configuration} 
+                  onUpdate={updateConfiguration}
+                  loading={loading}
+                />
+              </div>
+            )}
 
             {/* Configuration History */}
             <div className="bg-white rounded-lg shadow-md p-6">
@@ -670,7 +679,7 @@ function App() {
                 <p className="text-gray-500">No configuration history available</p>
               ) : (
                 <div className="space-y-2">
-                  {configHistory.slice(0, 10).map((config, index) => (
+                  {configHistory.slice(0, 10).map((config) => (
                     <div key={config.id} className="flex justify-between items-center p-3 bg-gray-50 rounded-md">
                       <div>
                         <span className={`font-medium ${config.is_active ? 'text-green-600' : 'text-gray-700'}`}>
