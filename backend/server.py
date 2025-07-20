@@ -441,8 +441,11 @@ async def root():
 
 @api_router.post("/calculate-costs", response_model=CostComparison)
 async def calculate_costs(products: List[Product]):
-    """Calculate and compare costs for both routes"""
+    """Calculate and compare costs for both routes with cargo summary"""
     try:
+        # Calculate cargo summary first
+        cargo_summary = calculate_cargo_summary(products)
+        
         direct_calc = calculate_route_costs(products, RouteType.DIRECT_CAYENNE)
         transit_calc = calculate_route_costs(products, RouteType.TRANSIT_SURINAME)
         
@@ -459,10 +462,19 @@ async def calculate_costs(products: List[Product]):
             transit_route=transit_calc,
             total_savings=total_savings,
             savings_percentage=savings_percentage,
-            recommendation=recommendation
+            recommendation=recommendation,
+            cargo_summary=cargo_summary
         )
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Error calculating costs: {str(e)}")
+
+@api_router.post("/cargo-summary", response_model=CargoSummary)
+async def get_cargo_summary(products: List[Product]):
+    """Calculate cargo summary with container optimization"""
+    try:
+        return calculate_cargo_summary(products)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error calculating cargo summary: {str(e)}")
 
 @api_router.post("/shipments", response_model=Shipment)
 async def create_shipment(shipment_data: ShipmentCreate):
