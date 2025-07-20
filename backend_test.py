@@ -812,9 +812,9 @@ class BackendTester:
             return False
     
     def run_all_tests(self):
-        """Run all backend tests with focus on origin-based calculations"""
-        print("🚀 Starting ENHANCED French Guiana Import Optimization Platform Backend Tests")
-        print("🎯 FOCUS: Origin-Based Tax Calculations and RUF Benefits")
+        """Run all backend tests with focus on dimensional cargo and freight calculations"""
+        print("🚀 Starting ENHANCED French Guiana Import Platform Backend Tests")
+        print("🎯 FOCUS: Dimensional Cargo Optimization & Freight Calculations")
         print(f"Testing against: {self.base_url}")
         print("=" * 80)
         
