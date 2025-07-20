@@ -571,6 +571,77 @@ async def get_tax_config():
         }
     }
 
+@api_router.get("/configuration", response_model=ConfigurationSettings)
+async def get_current_configuration():
+    """Get the current active configuration"""
+    try:
+        # Check if there's an active configuration in the database
+        config = await db.configurations.find_one({"is_active": True})
+        if config:
+            return ConfigurationSettings(**config)
+        else:
+            # Create default configuration from TAX_CONFIG
+            default_config = ConfigurationSettings(
+                name="Default Configuration",
+                tax_config=TAX_CONFIG
+            )
+            await db.configurations.insert_one(default_config.dict())
+            return default_config
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error retrieving configuration: {str(e)}")
+
+@api_router.post("/configuration", response_model=ConfigurationSettings)
+async def update_configuration(config_update: TaxConfigUpdate):
+    """Update the current configuration"""
+    try:
+        # Deactivate current configuration
+        await db.configurations.update_many({}, {"$set": {"is_active": False}})
+        
+        # Create new active configuration
+        new_config = ConfigurationSettings(
+            name="Updated Configuration",
+            tax_config=config_update.dict(),
+            updated_date=datetime.utcnow()
+        )
+        
+        # Save to database
+        await db.configurations.insert_one(new_config.dict())
+        
+        # Update the global TAX_CONFIG
+        global TAX_CONFIG
+        TAX_CONFIG.update(config_update.dict())
+        
+        return new_config
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error updating configuration: {str(e)}")
+
+@api_router.get("/configuration/history")
+async def get_configuration_history():
+    """Get configuration history"""
+    try:
+        configs = await db.configurations.find().sort("created_date", -1).to_list(50)
+        return [ConfigurationSettings(**config) for config in configs]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error retrieving configuration history: {str(e)}")
+
+@api_router.post("/configuration/reset")
+async def reset_to_default_configuration():
+    """Reset configuration to default values"""
+    try:
+        # Deactivate all configurations
+        await db.configurations.update_many({}, {"$set": {"is_active": False}})
+        
+        # Create fresh default configuration
+        default_config = ConfigurationSettings(
+            name="Reset to Default",
+            tax_config=TAX_CONFIG
+        )
+        
+        await db.configurations.insert_one(default_config.dict())
+        return {"message": "Configuration reset to default successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error resetting configuration: {str(e)}")
+
 # Include the router in the main app
 app.include_router(api_router)
 
