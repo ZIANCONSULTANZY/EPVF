@@ -21,6 +21,8 @@ function App() {
   const [products, setProducts] = useState([]);
   const [costComparison, setCostComparison] = useState(null);
   const [shipments, setShipments] = useState([]);
+  const [configuration, setConfiguration] = useState(null);
+  const [configHistory, setConfigHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('calculator');
 
