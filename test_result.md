@@ -198,9 +198,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Backend testing completed successfully"
+    - "Origin-Based Tax Calculation Engine"
+    - "RUF Regional Cooperation Benefits"
+    - "Route Cost Comparison API"
   stuck_tasks: []
-  test_all: false
+  test_all: true
   test_priority: "high_first"
 
 agent_communication:
