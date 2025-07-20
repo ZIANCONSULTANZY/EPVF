@@ -185,8 +185,10 @@ function App() {
           <div className="space-y-8">
             {/* Product Entry Form */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold mb-4">Add Products</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-4">
+              <h2 className="text-xl font-semibold mb-4">Add Products with Dimensions</h2>
+              
+              {/* Basic Product Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                 <input
                   type="text"
                   placeholder="Product Name"
@@ -205,7 +207,7 @@ function App() {
                 </select>
                 <input
                   type="number"
-                  placeholder="Value (EUR)"
+                  placeholder="Value per unit (EUR)"
                   value={newProduct.value_eur}
                   onChange={(e) => setNewProduct({ ...newProduct, value_eur: e.target.value })}
                   className="border border-gray-300 rounded-md px-3 py-2"
@@ -218,6 +220,47 @@ function App() {
                   className="border border-gray-300 rounded-md px-3 py-2"
                 />
               </div>
+
+              {/* Dimensions and Quantity */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+                <input
+                  type="number"
+                  placeholder="Weight per unit (kg)"
+                  value={newProduct.weight_kg}
+                  onChange={(e) => setNewProduct({ ...newProduct, weight_kg: e.target.value })}
+                  className="border border-gray-300 rounded-md px-3 py-2"
+                />
+                <input
+                  type="number"
+                  placeholder="Length (cm)"
+                  value={newProduct.length_cm}
+                  onChange={(e) => setNewProduct({ ...newProduct, length_cm: e.target.value })}
+                  className="border border-gray-300 rounded-md px-3 py-2"
+                />
+                <input
+                  type="number"
+                  placeholder="Width (cm)"
+                  value={newProduct.width_cm}
+                  onChange={(e) => setNewProduct({ ...newProduct, width_cm: e.target.value })}
+                  className="border border-gray-300 rounded-md px-3 py-2"
+                />
+                <input
+                  type="number"
+                  placeholder="Height (cm)"
+                  value={newProduct.height_cm}
+                  onChange={(e) => setNewProduct({ ...newProduct, height_cm: e.target.value })}
+                  className="border border-gray-300 rounded-md px-3 py-2"
+                />
+                <input
+                  type="number"
+                  placeholder="Quantity"
+                  min="1"
+                  value={newProduct.quantity}
+                  onChange={(e) => setNewProduct({ ...newProduct, quantity: e.target.value })}
+                  className="border border-gray-300 rounded-md px-3 py-2"
+                />
+              </div>
+
               <button
                 onClick={addProduct}
                 className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700"
