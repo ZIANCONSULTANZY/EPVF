@@ -705,10 +705,12 @@ function App() {
 
 // Variables Form Component
 const VariablesForm = ({ configuration, onUpdate, loading }) => {
-  const [formData, setFormData] = useState(configuration.tax_config);
+  const [formData, setFormData] = useState(configuration.tax_config || {});
 
   useEffect(() => {
-    setFormData(configuration.tax_config);
+    if (configuration && configuration.tax_config) {
+      setFormData(configuration.tax_config);
+    }
   }, [configuration]);
 
   const handleSubmit = (e) => {
@@ -716,7 +718,7 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
     onUpdate(formData);
   };
 
-  const updateNestedValue = (path, value) => {
+  const updateValue = (path, value) => {
     const keys = path.split('.');
     const newData = { ...formData };
     let current = newData;
@@ -737,11 +739,19 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
       if (current && current[key] !== undefined) {
         current = current[key];
       } else {
-        return '';
+        return 0;
       }
     }
     return current;
   };
+
+  if (!formData || Object.keys(formData).length === 0) {
+    return (
+      <div className="bg-white rounded-lg shadow-md p-6 text-center">
+        <p className="text-gray-500">Loading configuration data...</p>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -751,38 +761,42 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <h4 className="font-medium mb-3 text-green-700">EU Origin Products (Preferential Rates)</h4>
-            <div className="grid grid-cols-2 gap-3">
-              {Object.entries(formData.import_duties?.eu_origin || {}).map(([category, rate]) => (
-                <div key={category}>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 capitalize">
-                    {category.replace('_', ' ')}
+            <div className="space-y-3">
+              {formData.import_duties?.eu_origin && Object.entries(formData.import_duties.eu_origin).map(([category, rate]) => (
+                <div key={category} className="flex items-center gap-3">
+                  <label className="w-32 text-sm font-medium text-gray-700 capitalize">
+                    {category.replace('_', ' ')}:
                   </label>
                   <input
                     type="number"
                     step="0.01"
+                    min="0"
                     value={rate}
-                    onChange={(e) => updateNestedValue(`import_duties.eu_origin.${category}`, e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                    onChange={(e) => updateValue(`import_duties.eu_origin.${category}`, e.target.value)}
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm"
                   />
+                  <span className="text-sm text-gray-500">%</span>
                 </div>
               ))}
             </div>
           </div>
           <div>
             <h4 className="font-medium mb-3 text-blue-700">Non-EU Origin Products (Standard Rates)</h4>
-            <div className="grid grid-cols-2 gap-3">
-              {Object.entries(formData.import_duties?.non_eu_origin || {}).map(([category, rate]) => (
-                <div key={category}>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 capitalize">
-                    {category.replace('_', ' ')}
+            <div className="space-y-3">
+              {formData.import_duties?.non_eu_origin && Object.entries(formData.import_duties.non_eu_origin).map(([category, rate]) => (
+                <div key={category} className="flex items-center gap-3">
+                  <label className="w-32 text-sm font-medium text-gray-700 capitalize">
+                    {category.replace('_', ' ')}:
                   </label>
                   <input
                     type="number"
                     step="0.01"
+                    min="0"
                     value={rate}
-                    onChange={(e) => updateNestedValue(`import_duties.non_eu_origin.${category}`, e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                    onChange={(e) => updateValue(`import_duties.non_eu_origin.${category}`, e.target.value)}
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm"
                   />
+                  <span className="text-sm text-gray-500">%</span>
                 </div>
               ))}
             </div>
@@ -797,60 +811,70 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
           <div>
             <h4 className="font-medium mb-3">Landing Fees</h4>
             <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Cayenne Port</label>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Cayenne Port:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('landing_fees.cayenne')}
-                  onChange={(e) => updateNestedValue('landing_fees.cayenne', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  onChange={(e) => updateValue('landing_fees.cayenne', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Paramaribo Port</label>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Paramaribo Port:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('landing_fees.paramaribo')}
-                  onChange={(e) => updateNestedValue('landing_fees.paramaribo', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  onChange={(e) => updateValue('landing_fees.paramaribo', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
             </div>
           </div>
           <div>
             <h4 className="font-medium mb-3">Processing Fees</h4>
             <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Cayenne Processing</label>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Cayenne:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('processing_fees.cayenne')}
-                  onChange={(e) => updateNestedValue('processing_fees.cayenne', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  onChange={(e) => updateValue('processing_fees.cayenne', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Paramaribo Processing</label>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Paramaribo:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('processing_fees.paramaribo')}
-                  onChange={(e) => updateNestedValue('processing_fees.paramaribo', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  onChange={(e) => updateValue('processing_fees.paramaribo', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Transit Fee</label>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Transit Fee:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('processing_fees.transit_fee')}
-                  onChange={(e) => updateNestedValue('processing_fees.transit_fee', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  onChange={(e) => updateValue('processing_fees.transit_fee', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
             </div>
           </div>
@@ -859,115 +883,134 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
 
       {/* Freight Rates */}
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold mb-4">Freight Rates (EUR per CBM / EUR per Ton)</h3>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {Object.entries(formData.freight_rates || {}).filter(([key]) => key !== 'paramaribo_to_fg').map(([route, rates]) => (
-            <div key={route}>
-              <h4 className="font-medium mb-3 capitalize">{route.replace(/_/g, ' ')}</h4>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Rate per CBM</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={rates.rate_per_cbm || ''}
-                    onChange={(e) => updateNestedValue(`freight_rates.${route}.rate_per_cbm`, e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-                  />
+        <h3 className="text-lg font-semibold mb-4">Freight Rates</h3>
+        <div className="space-y-4">
+          <div>
+            <h4 className="font-medium mb-3">Ocean Freight Rates (EUR per CBM / EUR per Ton)</h4>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {formData.freight_rates && Object.entries(formData.freight_rates).filter(([key]) => key !== 'paramaribo_to_fg').map(([route, rates]) => (
+                <div key={route} className="border border-gray-200 rounded p-4">
+                  <h5 className="font-medium mb-2 capitalize">{route.replace(/_/g, ' ')}</h5>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs text-gray-600 w-20">Per CBM:</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={rates.rate_per_cbm || 0}
+                        onChange={(e) => updateValue(`freight_rates.${route}.rate_per_cbm`, e.target.value)}
+                        className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                      />
+                      <span className="text-xs text-gray-500">EUR</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs text-gray-600 w-20">Per Ton:</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={rates.rate_per_ton || 0}
+                        onChange={(e) => updateValue(`freight_rates.${route}.rate_per_ton`, e.target.value)}
+                        className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                      />
+                      <span className="text-xs text-gray-500">EUR</span>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Rate per Ton</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={rates.rate_per_ton || ''}
-                    onChange={(e) => updateNestedValue(`freight_rates.${route}.rate_per_ton`, e.target.value)}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
+              ))}
             </div>
-          ))}
+          </div>
           
           {/* Land Transport */}
           <div>
-            <h4 className="font-medium mb-3">Land Transport (Paramaribo → FG)</h4>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Rate per CBM</label>
+            <h4 className="font-medium mb-3">Land Transport (Paramaribo → Saint-Laurent-du-Maroni → FG)</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="flex items-center gap-3">
+                <label className="text-sm font-medium text-gray-700">Rate per CBM:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('freight_rates.paramaribo_to_fg.rate_per_cbm')}
-                  onChange={(e) => updateNestedValue('freight_rates.paramaribo_to_fg.rate_per_cbm', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                  onChange={(e) => updateValue('freight_rates.paramaribo_to_fg.rate_per_cbm', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Rate per Ton</label>
+              <div className="flex items-center gap-3">
+                <label className="text-sm font-medium text-gray-700">Rate per Ton:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('freight_rates.paramaribo_to_fg.rate_per_ton')}
-                  onChange={(e) => updateNestedValue('freight_rates.paramaribo_to_fg.rate_per_ton', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                  onChange={(e) => updateValue('freight_rates.paramaribo_to_fg.rate_per_ton', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Base Cost</label>
+              <div className="flex items-center gap-3">
+                <label className="text-sm font-medium text-gray-700">Base Cost:</label>
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={getValue('freight_rates.paramaribo_to_fg.base_cost')}
-                  onChange={(e) => updateNestedValue('freight_rates.paramaribo_to_fg.base_cost', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
+                  onChange={(e) => updateValue('freight_rates.paramaribo_to_fg.base_cost', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
                 />
+                <span className="text-sm text-gray-500">EUR</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* VAT & Octroi de Mer */}
+      {/* VAT Configuration */}
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold mb-4">Tax Rates & Regional Benefits</h3>
+        <h3 className="text-lg font-semibold mb-4">VAT & Tax Settings</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <h4 className="font-medium mb-3">VAT Configuration</h4>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Standard Rate (%)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={getValue('vat.standard_rate')}
-                  onChange={(e) => updateNestedValue('vat.standard_rate', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">EU Exemption Threshold (EUR)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={getValue('vat.eu_exemption_threshold')}
-                  onChange={(e) => updateNestedValue('vat.eu_exemption_threshold', e.target.value)}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
-                />
-              </div>
-            </div>
-          </div>
-          <div>
-            <h4 className="font-medium mb-3">Processing Discounts</h4>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">EU Processing Discount (%)</label>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <label className="w-40 text-sm font-medium text-gray-700">VAT Rate:</label>
               <input
                 type="number"
                 step="0.01"
-                value={getValue('processing_fees.eu_processing_discount')}
-                onChange={(e) => updateNestedValue('processing_fees.eu_processing_discount', e.target.value)}
-                className="w-full border border-gray-300 rounded-md px-3 py-2"
+                min="0"
+                max="1"
+                value={getValue('vat.standard_rate')}
+                onChange={(e) => updateValue('vat.standard_rate', e.target.value)}
+                className="flex-1 border border-gray-300 rounded-md px-3 py-2"
               />
+              <span className="text-sm text-gray-500">%</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <label className="w-40 text-sm font-medium text-gray-700">EU Exemption Threshold:</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={getValue('vat.eu_exemption_threshold')}
+                onChange={(e) => updateValue('vat.eu_exemption_threshold', e.target.value)}
+                className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+              />
+              <span className="text-sm text-gray-500">EUR</span>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <label className="w-40 text-sm font-medium text-gray-700">EU Processing Discount:</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                max="1"
+                value={getValue('processing_fees.eu_processing_discount')}
+                onChange={(e) => updateValue('processing_fees.eu_processing_discount', e.target.value)}
+                className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+              />
+              <span className="text-sm text-gray-500">%</span>
             </div>
           </div>
         </div>
@@ -980,7 +1023,7 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
           disabled={loading}
           className="bg-blue-600 text-white px-8 py-3 rounded-md hover:bg-blue-700 disabled:opacity-50 font-medium"
         >
-          {loading ? 'Updating Configuration...' : 'Update Configuration'}
+          {loading ? 'Updating Configuration...' : 'Save Configuration'}
         </button>
       </div>
     </form>
