@@ -222,6 +222,7 @@ class CostComparison(BaseModel):
     total_savings: float
     savings_percentage: float
     recommendation: str
+    cargo_summary: CargoSummary
 
 # Cargo and freight calculation functions
 def get_freight_region(origin_country: str) -> str:
