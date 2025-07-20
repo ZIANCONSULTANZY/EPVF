@@ -47,6 +47,7 @@ function App() {
 
   useEffect(() => {
     fetchShipments();
+    fetchConfiguration();
   }, []);
 
   const fetchShipments = async () => {
