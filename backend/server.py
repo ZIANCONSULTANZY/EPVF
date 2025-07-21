@@ -282,8 +282,40 @@ def get_freight_region(origin_country: str) -> str:
     else:
         return "americas"
 
+def recommend_truck(total_volume_cbm: float, total_weight_kg: float) -> tuple[str, dict]:
+    """Recommend optimal truck based on cargo volume and weight"""
+    truck_specs = TAX_CONFIG["truck_specs"]
+    
+    # Find trucks that can handle the cargo
+    suitable_trucks = []
+    for truck_type, specs in truck_specs.items():
+        if (total_volume_cbm <= specs["volume_cbm"] and 
+            total_weight_kg <= specs["max_weight_kg"]):
+            efficiency_score = (total_volume_cbm / specs["volume_cbm"] + 
+                              total_weight_kg / specs["max_weight_kg"]) / 2
+            cost_per_cbm = specs["cost_per_trip"] / specs["volume_cbm"]
+            suitable_trucks.append({
+                "type": truck_type,
+                "specs": specs,
+                "efficiency": efficiency_score,
+                "cost_per_cbm": cost_per_cbm
+            })
+    
+    if not suitable_trucks:
+        # Need multiple trucks or special handling
+        return "multiple_trucks_required", {
+            "cost_per_trip": 0,
+            "volume_cbm": 0,
+            "max_weight_kg": 0,
+            "message": "Cargo exceeds single truck capacity"
+        }
+    
+    # Select most efficient truck (best space utilization with reasonable cost)
+    best_truck = min(suitable_trucks, key=lambda x: x["cost_per_cbm"] / x["efficiency"])
+    return best_truck["type"], best_truck["specs"]
+
 def calculate_cargo_summary(products: List[Product]) -> CargoSummary:
-    """Calculate comprehensive cargo summary with container optimization"""
+    """Calculate comprehensive cargo summary with container and truck optimization"""
     total_units = sum(p.quantity for p in products)
     total_weight_kg = sum(p.total_weight_kg for p in products)
     total_volume_cbm = sum(p.total_volume_cbm for p in products)
@@ -291,7 +323,7 @@ def calculate_cargo_summary(products: List[Product]) -> CargoSummary:
     total_chargeable_weight_kg = sum(p.chargeable_weight_kg for p in products)
     total_value_eur = sum(p.total_value_eur for p in products)
     
-    # Container recommendation logic
+    # Container recommendation logic (for ocean freight)
     container_specs = TAX_CONFIG["container_specs"]
     container_recommendation = "LCL (Less than Container Load)"
     container_utilization = 0.0
@@ -310,6 +342,12 @@ def calculate_cargo_summary(products: List[Product]) -> CargoSummary:
         container_recommendation = "Multiple Containers Required"
         container_utilization = 100.0
     
+    # Truck recommendation logic (for land transport)
+    truck_type, truck_specs = recommend_truck(total_volume_cbm, total_weight_kg)
+    truck_utilization = 0.0
+    if truck_specs["volume_cbm"] > 0:
+        truck_utilization = (total_volume_cbm / truck_specs["volume_cbm"]) * 100
+    
     # Estimate freight costs for different routes
     freight_estimates = {}
     for route in RouteType:
@@ -324,7 +362,10 @@ def calculate_cargo_summary(products: List[Product]) -> CargoSummary:
         total_value_eur=total_value_eur,
         container_recommendation=container_recommendation,
         container_utilization_percentage=container_utilization,
-        estimated_freight_cost_eur=freight_estimates
+        estimated_freight_cost_eur=freight_estimates,
+        truck_recommendation=f"{truck_type.replace('_', ' ').title()}",
+        truck_utilization_percentage=truck_utilization,
+        truck_cost_per_trip=truck_specs.get("cost_per_trip", 0)
     )
 
 def estimate_freight_cost(products: List[Product], route_type: RouteType) -> float:
