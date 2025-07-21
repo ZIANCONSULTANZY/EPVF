@@ -1140,41 +1140,120 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
         </div>
       </div>
 
-      {/* Container Specifications */}
+      {/* Container & Truck Specifications */}
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold mb-4">Container Specifications & Optimization</h3>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {formData.container_specs && Object.entries(formData.container_specs).map(([containerType, specs]) => (
-            <div key={containerType} className="border border-gray-200 rounded p-4">
-              <h4 className="font-medium mb-3 capitalize">{containerType.replace('_', ' ')}</h4>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <label className="text-xs text-gray-600 w-20">Volume:</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    value={specs.volume_cbm || 0}
-                    onChange={(e) => updateValue(`container_specs.${containerType}.volume_cbm`, e.target.value)}
-                    className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
-                  />
-                  <span className="text-xs text-gray-500">CBM</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <label className="text-xs text-gray-600 w-20">Max Weight:</label>
-                  <input
-                    type="number"
-                    step="100"
-                    min="0"
-                    value={specs.max_weight_kg || 0}
-                    onChange={(e) => updateValue(`container_specs.${containerType}.max_weight_kg`, e.target.value)}
-                    className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
-                  />
-                  <span className="text-xs text-gray-500">kg</span>
+        <h3 className="text-lg font-semibold mb-4">Container & Truck Specifications</h3>
+        
+        {/* Ocean Containers */}
+        <div className="mb-6">
+          <h4 className="font-medium mb-3 text-blue-700">Ocean Container Specifications</h4>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {formData.container_specs && Object.entries(formData.container_specs).map(([containerType, specs]) => (
+              <div key={containerType} className="border border-gray-200 rounded p-4">
+                <h5 className="font-medium mb-3 capitalize">{containerType.replace('_', ' ')}</h5>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-600 w-20">Volume:</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={specs.volume_cbm || 0}
+                      onChange={(e) => updateValue(`container_specs.${containerType}.volume_cbm`, e.target.value)}
+                      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <span className="text-xs text-gray-500">CBM</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-600 w-20">Max Weight:</label>
+                    <input
+                      type="number"
+                      step="100"
+                      min="0"
+                      value={specs.max_weight_kg || 0}
+                      onChange={(e) => updateValue(`container_specs.${containerType}.max_weight_kg`, e.target.value)}
+                      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <span className="text-xs text-gray-500">kg</span>
+                  </div>
                 </div>
               </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Truck Specifications for Land Transport */}
+        <div>
+          <h4 className="font-medium mb-3 text-green-700">Truck Specifications (Paramaribo → Saint-Laurent-du-Maroni → FG)</h4>
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            {formData.truck_specs && Object.entries(formData.truck_specs).map(([truckType, specs]) => (
+              <div key={truckType} className="border border-green-200 rounded p-4 bg-green-50">
+                <h5 className="font-medium mb-3 capitalize text-green-800">{truckType.replace('_', ' ')}</h5>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-600 w-20">Volume:</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={specs.volume_cbm || 0}
+                      onChange={(e) => updateValue(`truck_specs.${truckType}.volume_cbm`, e.target.value)}
+                      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <span className="text-xs text-gray-500">CBM</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-600 w-20">Max Weight:</label>
+                    <input
+                      type="number"
+                      step="100"
+                      min="0"
+                      value={specs.max_weight_kg || 0}
+                      onChange={(e) => updateValue(`truck_specs.${truckType}.max_weight_kg`, e.target.value)}
+                      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <span className="text-xs text-gray-500">kg</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-600 w-20">Cost/Trip:</label>
+                    <input
+                      type="number"
+                      step="10"
+                      min="0"
+                      value={specs.cost_per_trip || 0}
+                      onChange={(e) => updateValue(`truck_specs.${truckType}.cost_per_trip`, e.target.value)}
+                      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <span className="text-xs text-gray-500">EUR</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-600 w-20">Length:</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={specs.length_m || 0}
+                      onChange={(e) => updateValue(`truck_specs.${truckType}.length_m`, e.target.value)}
+                      className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <span className="text-xs text-gray-500">m</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {/* Truck Selection Logic Explanation */}
+          <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
+            <h5 className="font-medium text-green-800 mb-2">Truck Selection Optimization</h5>
+            <div className="text-sm text-green-700 space-y-1">
+              <p>• <strong>Small Truck</strong>: Cost-effective for light, compact cargo (electronics, jewelry)</p>
+              <p>• <strong>Medium Truck</strong>: Balanced option for mixed cargo loads</p>
+              <p>• <strong>Large Truck</strong>: Efficient for heavy, dense cargo (machinery, food products)</p>
+              <p>• <strong>Flatbed Truck</strong>: Specialized for oversized cargo (vehicles, large machinery)</p>
+              <p>• System automatically selects optimal truck based on cargo dimensions and weight</p>
             </div>
-          ))}
+          </div>
         </div>
       </div>
 
