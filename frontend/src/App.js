@@ -337,9 +337,9 @@ function App() {
               <div className="bg-white rounded-lg shadow-md p-6">
                 <h3 className="text-lg font-semibold mb-4">Cargo Summary ({products.length} product types)</h3>
                 
-                {/* Cargo Statistics */}
+                {/* Cargo Statistics with Container and Truck Info */}
                 {costComparison?.cargo_summary && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
                     <div className="bg-blue-50 p-4 rounded-lg">
                       <h4 className="font-semibold text-blue-800">Total Units</h4>
                       <p className="text-2xl font-bold text-blue-600">{costComparison.cargo_summary.total_units}</p>
@@ -354,9 +354,15 @@ function App() {
                       <p className="text-2xl font-bold text-purple-600">{costComparison.cargo_summary.total_volume_cbm.toFixed(2)} m³</p>
                     </div>
                     <div className="bg-orange-50 p-4 rounded-lg">
-                      <h4 className="font-semibold text-orange-800">Container</h4>
+                      <h4 className="font-semibold text-orange-800">Ocean Container</h4>
                       <p className="text-lg font-bold text-orange-600">{costComparison.cargo_summary.container_recommendation}</p>
                       <p className="text-sm text-orange-600">{costComparison.cargo_summary.container_utilization_percentage.toFixed(1)}% utilized</p>
+                    </div>
+                    <div className="bg-teal-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-teal-800">Land Transport</h4>
+                      <p className="text-lg font-bold text-teal-600">{costComparison.cargo_summary.truck_recommendation}</p>
+                      <p className="text-sm text-teal-600">{costComparison.cargo_summary.truck_utilization_percentage.toFixed(1)}% utilized</p>
+                      <p className="text-xs text-teal-600">{formatCurrency(costComparison.cargo_summary.truck_cost_per_trip)} per trip</p>
                     </div>
                   </div>
                 )}
