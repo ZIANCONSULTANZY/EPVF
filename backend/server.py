@@ -119,6 +119,36 @@ TAX_CONFIG = {
         "40ft": {"volume_cbm": 67.7, "max_weight_kg": 26500},
         "40ft_hc": {"volume_cbm": 76.4, "max_weight_kg": 26500}
     },
+    "truck_specs": {
+        "small_truck": {
+            "volume_cbm": 12.0,
+            "max_weight_kg": 3500,
+            "cost_per_trip": 300,
+            "length_m": 4.5,
+            "description": "Compact truck for light cargo (electronics, jewelry)"
+        },
+        "medium_truck": {
+            "volume_cbm": 25.0,
+            "max_weight_kg": 7500,
+            "cost_per_trip": 450,
+            "length_m": 7.0,
+            "description": "Standard truck for mixed cargo loads"
+        },
+        "large_truck": {
+            "volume_cbm": 45.0,
+            "max_weight_kg": 15000,
+            "cost_per_trip": 650,
+            "length_m": 12.0,
+            "description": "Heavy-duty truck for dense cargo (machinery, food)"
+        },
+        "flatbed_truck": {
+            "volume_cbm": 35.0,
+            "max_weight_kg": 18000,
+            "cost_per_trip": 750,
+            "length_m": 13.5,
+            "description": "Flatbed for oversized cargo (vehicles, large machinery)"
+        }
+    },
     "eu_countries": [
         # Major EU countries for origin checking
         "france", "germany", "italy", "spain", "netherlands", "belgium", 
