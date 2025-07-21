@@ -214,6 +214,9 @@ class CargoSummary(BaseModel):
     total_value_eur: float
     container_recommendation: str
     container_utilization_percentage: float
+    truck_recommendation: str = "Medium Truck"
+    truck_utilization_percentage: float = 0.0
+    truck_cost_per_trip: float = 0.0
     estimated_freight_cost_eur: Dict[RouteType, float]
 
 class RouteCalculation(BaseModel):
