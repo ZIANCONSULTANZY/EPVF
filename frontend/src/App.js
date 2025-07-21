@@ -967,7 +967,7 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
         </div>
       </div>
 
-      {/* VAT Configuration */}
+      {/* VAT & Tax Settings - COMPLETE VERSION */}
       <div className="bg-white rounded-lg shadow-md p-6">
         <h3 className="text-lg font-semibold mb-4">VAT & Tax Settings</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1013,6 +1013,168 @@ const VariablesForm = ({ configuration, onUpdate, loading }) => {
               <span className="text-sm text-gray-500">%</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* RUF & DOM CONFIGURATION - COMPLETE SECTION */}
+      <div className="bg-white rounded-lg shadow-md p-6">
+        <h3 className="text-lg font-semibold mb-4">RUF & DOM Regional Benefits Configuration</h3>
+        
+        {/* Octroi de Mer Rates */}
+        <div className="mb-6">
+          <h4 className="font-medium mb-3 text-purple-700">Octroi de Mer Base Rates (%)</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h5 className="text-sm font-medium text-green-700 mb-2">EU Origin Products</h5>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Base Rate:</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="1"
+                  value={getValue('octroi_de_mer.eu_origin.base_rate')}
+                  onChange={(e) => updateValue('octroi_de_mer.eu_origin.base_rate', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+                />
+                <span className="text-sm text-gray-500">%</span>
+              </div>
+            </div>
+            <div>
+              <h5 className="text-sm font-medium text-blue-700 mb-2">Non-EU Origin Products</h5>
+              <div className="flex items-center gap-3">
+                <label className="w-32 text-sm font-medium text-gray-700">Base Rate:</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="1"
+                  value={getValue('octroi_de_mer.non_eu_origin.base_rate')}
+                  onChange={(e) => updateValue('octroi_de_mer.non_eu_origin.base_rate', e.target.value)}
+                  className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+                />
+                <span className="text-sm text-gray-500">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RUF Regional Cooperation Benefits */}
+        <div className="mb-6">
+          <h4 className="font-medium mb-3 text-indigo-700">RUF Regional Cooperation Reductions (%)</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h5 className="text-sm font-medium text-green-700 mb-2">EU Origin Products</h5>
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <label className="w-40 text-sm font-medium text-gray-700">RUF Reduction:</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="1"
+                    value={getValue('octroi_de_mer.eu_origin.ruf_regional_reduction')}
+                    onChange={(e) => updateValue('octroi_de_mer.eu_origin.ruf_regional_reduction', e.target.value)}
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+                  />
+                  <span className="text-sm text-gray-500">%</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <label className="w-40 text-sm font-medium text-gray-700">Suriname Transit Bonus:</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="1"
+                    value={getValue('octroi_de_mer.eu_origin.transit_suriname_bonus')}
+                    onChange={(e) => updateValue('octroi_de_mer.eu_origin.transit_suriname_bonus', e.target.value)}
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+                  />
+                  <span className="text-sm text-gray-500">%</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h5 className="text-sm font-medium text-blue-700 mb-2">Non-EU Origin Products</h5>
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <label className="w-40 text-sm font-medium text-gray-700">Article 349 Reduction:</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="1"
+                    value={getValue('octroi_de_mer.non_eu_origin.article_349_reduction')}
+                    onChange={(e) => updateValue('octroi_de_mer.non_eu_origin.article_349_reduction', e.target.value)}
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+                  />
+                  <span className="text-sm text-gray-500">%</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <label className="w-40 text-sm font-medium text-gray-700">Suriname Transit Bonus:</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="1"
+                    value={getValue('octroi_de_mer.non_eu_origin.transit_suriname_bonus')}
+                    onChange={(e) => updateValue('octroi_de_mer.non_eu_origin.transit_suriname_bonus', e.target.value)}
+                    className="flex-1 border border-gray-300 rounded-md px-3 py-2"
+                  />
+                  <span className="text-sm text-gray-500">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* DOM Article 349 TFEU Explanation */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h5 className="font-medium text-blue-800 mb-2">Article 349 TFEU & DOM Benefits</h5>
+          <div className="text-sm text-blue-700 space-y-1">
+            <p>• <strong>DOM Status</strong>: French Guiana benefits from special EU considerations as overseas department</p>
+            <p>• <strong>RUF Cooperation</strong>: Enhanced regional cooperation with neighboring countries like Suriname</p>
+            <p>• <strong>Transit Benefits</strong>: Additional reductions when using regional transit routes</p>
+            <p>• <strong>EU Products</strong>: Preferential treatment with reduced rates and processing discounts</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Container Specifications */}
+      <div className="bg-white rounded-lg shadow-md p-6">
+        <h3 className="text-lg font-semibold mb-4">Container Specifications & Optimization</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {formData.container_specs && Object.entries(formData.container_specs).map(([containerType, specs]) => (
+            <div key={containerType} className="border border-gray-200 rounded p-4">
+              <h4 className="font-medium mb-3 capitalize">{containerType.replace('_', ' ')}</h4>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <label className="text-xs text-gray-600 w-20">Volume:</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    value={specs.volume_cbm || 0}
+                    onChange={(e) => updateValue(`container_specs.${containerType}.volume_cbm`, e.target.value)}
+                    className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                  />
+                  <span className="text-xs text-gray-500">CBM</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs text-gray-600 w-20">Max Weight:</label>
+                  <input
+                    type="number"
+                    step="100"
+                    min="0"
+                    value={specs.max_weight_kg || 0}
+                    onChange={(e) => updateValue(`container_specs.${containerType}.max_weight_kg`, e.target.value)}
+                    className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm"
+                  />
+                  <span className="text-xs text-gray-500">kg</span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
